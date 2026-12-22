@@ -220,6 +220,13 @@ describe('runtime ownership', () => {
       expect(dirStat.stdout.trim()).toBe('12345:12346:700');
     }
 
+    const cleanup = await execContainer(
+      raw.containerId,
+      ['rm', '-rf', '/work/.adguard-agent-mcp', '/work/non-1000.png'],
+      { user: '12345:12346' },
+    );
+    expect(cleanup.code, cleanup.stderr).toBe(0);
+
     await removeContainer(raw.containerId);
     extraContainerIds.delete(raw.containerId);
     expect(await waitForContainerRemoved(raw.containerId, 30_000)).toBe(true);

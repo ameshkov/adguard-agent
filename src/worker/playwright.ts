@@ -15,9 +15,6 @@ export const IN_PROCESS_REQUEST_TIMEOUT_MS = 240_000;
 /**
  * @internal Exported for tests only; not part of the public module API.
  */
-/**
- * @internal Exported for tests only; not part of the public module API.
- */
 export const PLAYWRIGHT_OUTPUT_DIR_NAME = '.adguard-agent-mcp';
 
 /**
