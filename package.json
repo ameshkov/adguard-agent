@@ -1,0 +1,59 @@
+{
+  "name": "adguard-mcp",
+  "version": "0.1.0",
+  "description": "Stdio MCP server for Playwright browser tools and the AdGuard Browser Extension",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ameshkov/adguard-agent.git"
+  },
+  "homepage": "https://github.com/ameshkov/adguard-agent#readme",
+  "bugs": {
+    "url": "https://github.com/ameshkov/adguard-agent/issues"
+  },
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "bin": {
+    "adguard-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && chmod +x dist/cli.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "test:unit": "vitest run test/unit",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:unit",
+    "prepack": "pnpm build",
+    "prepublishOnly": "pnpm check",
+    "test:integration": "pnpm build && docker build -t adguard-mcp-browser:latest . && vitest run test/integration --config vitest.integration.config.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@playwright/mcp": "0.0.88",
+    "playwright": "1.67.0-alpha-2026-12-17",
+    "playwright-core": "1.67.0-alpha-2026-12-17",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2",
+    "@typescript/typescript6": "6.0.2"
+  }
+}

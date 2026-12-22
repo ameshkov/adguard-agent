@@ -1,0 +1,7 @@
+.git
+.sdd
+node_modules
+dist
+test
+*.log
+.integration-workspace-*
