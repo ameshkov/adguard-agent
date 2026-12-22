@@ -1,4 +1,4 @@
-# AdGuard MCP Server Documentation
+# AdGuard Agent Documentation
 
 The project documentation follows [Diátaxis](https://diataxis.fr). Each
 document serves one reader need: learning, doing, looking up, or

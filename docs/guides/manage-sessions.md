@@ -20,13 +20,13 @@ CLI close command to stop a session.
 List the running managed sessions for a workspace:
 
 ```bash
-adguard-mcp list --workspace /absolute/path/to/workspace
+adguard-agent list --workspace /absolute/path/to/workspace
 ```
 
 List sessions from every workspace:
 
 ```bash
-adguard-mcp list --all --workspace /absolute/path/to/workspace
+adguard-agent list --all --workspace /absolute/path/to/workspace
 ```
 
 Each line has tab-separated fields: session name, state, image
@@ -34,7 +34,7 @@ reference, and persistence mode. The container name and labels identify
 managed sessions. Direct inspection:
 
 ```bash
-docker ps --filter label=adguard-mcp.managed=true \
+docker ps --filter label=adguard-agent.managed=true \
   --format '{{.ID}} {{.Names}} {{.Status}}'
 ```
 
@@ -44,7 +44,7 @@ From an MCP client, call `browser_close`. This flushes the profile and
 stops the container. If the host process is gone, use the CLI:
 
 ```bash
-adguard-mcp close -s <session-name> --workspace /absolute/path/to/workspace
+adguard-agent close -s <session-name> --workspace /absolute/path/to/workspace
 ```
 
 A missing session returns a non-zero exit code. `browser_close` also
@@ -54,7 +54,7 @@ works when another host is attached; later calls from attached hosts get
 ## Close all sessions in a workspace
 
 ```bash
-adguard-mcp close-all --workspace /absolute/path/to/workspace
+adguard-agent close-all --workspace /absolute/path/to/workspace
 ```
 
 This stops managed sessions for that workspace only. Sessions in other
@@ -65,7 +65,7 @@ warning that `profile flush may be incomplete`.
 
 ## Use persistent profiles
 
-Pass `--persistent` or set `ADGUARD_MCP_PERSISTENT=1` (or `true`) when
+Pass `--persistent` or set `ADGUARD_AGENT_PERSISTENT=1` (or `true`) when
 you start a session. The host mounts a named volume at `/data`:
 
 ```bash
@@ -87,8 +87,8 @@ that session first if you want a new configuration.
 Stop the session before you delete its data volume:
 
 ```bash
-adguard-mcp close -s <session-name> --workspace /absolute/path/to/workspace
-adguard-mcp delete-data -s <session-name> --workspace /absolute/path/to/workspace
+adguard-agent close -s <session-name> --workspace /absolute/path/to/workspace
+adguard-agent delete-data -s <session-name> --workspace /absolute/path/to/workspace
 ```
 
 `delete-data` refuses while the container runs. It prints whether it
@@ -99,8 +99,8 @@ removed a volume or found no volume for that session.
 Find managed containers for one session:
 
 ```bash
-docker ps -a --filter label=adguard-mcp.managed=true \
-  --filter label=adguard-mcp.session=<session-name> \
+docker ps -a --filter label=adguard-agent.managed=true \
+  --filter label=adguard-agent.session=<session-name> \
   --format '{{.ID}} {{.Names}} {{.Status}}'
 ```
 
@@ -112,4 +112,4 @@ docker rm -f <container-id>
 ```
 
 Do not remove unrelated containers. Managed containers have the
-`adguard-mcp.managed=true` label and matching session labels.
+`adguard-agent.managed=true` label and matching session labels.

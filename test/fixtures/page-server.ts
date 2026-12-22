@@ -28,10 +28,10 @@ const FIXTURE_HTML = [
   '<html lang="en">',
   '<head>',
   '  <meta charset="utf-8">',
-  '  <title>AdGuard MCP Fixture</title>',
+  '  <title>AdGuard Agent Fixture</title>',
   '</head>',
   '<body>',
-  '  <h1 id="fixture-heading">AdGuard MCP Fixture Page</h1>',
+  '  <h1 id="fixture-heading">AdGuard Agent Fixture Page</h1>',
   '  <p id="fixture-text">Deterministic local fixture content.</p>',
   '</body>',
   '</html>',
@@ -42,11 +42,11 @@ const AD_FIXTURE_HTML = [
   '<html lang="en">',
   '<head>',
   '  <meta charset="utf-8">',
-  '  <title>AdGuard MCP Ad Fixture</title>',
+  '  <title>AdGuard Agent Ad Fixture</title>',
   '  <script src="/ad-script.js"></script>',
   '</head>',
   '<body>',
-  '  <h1 id="ad-fixture-heading">AdGuard MCP Ad Fixture Page</h1>',
+  '  <h1 id="ad-fixture-heading">AdGuard Agent Ad Fixture Page</h1>',
   '</body>',
   '</html>',
 ].join('\n');
@@ -56,7 +56,7 @@ const UPLOAD_HTML = [
   '<html lang="en">',
   '<head>',
   '  <meta charset="utf-8">',
-  '  <title>AdGuard MCP Upload Fixture</title>',
+  '  <title>AdGuard Agent Upload Fixture</title>',
   '</head>',
   '<body>',
   '  <input id="file-input" type="file">',
@@ -125,7 +125,7 @@ function startContainerFixtureProxy(port: number): string | undefined {
   if (!vmIp) {
     return undefined;
   }
-  const name = 'adguard-mcp-test-fixture-proxy-' + randomUUID().slice(0, 8);
+  const name = 'adguard-agent-test-fixture-proxy-' + randomUUID().slice(0, 8);
   const output = execFileSync(
     'docker',
     [
@@ -141,8 +141,8 @@ function startContainerFixtureProxy(port: number): string | undefined {
       '-e',
       'TARGET_PORT=' + String(port),
       '--label',
-      'adguard-mcp.test-proxy=true',
-      'adguard-mcp-browser:latest',
+      'adguard-agent.test-proxy=true',
+      'adguard-agent-browser:latest',
       'node',
       '-e',
       PROXY_SCRIPT,
@@ -257,11 +257,11 @@ export async function startFixtureServer(
     '<html lang="en">',
     '<head>',
     '  <meta charset="utf-8">',
-    '  <title>AdGuard MCP Builtin Ad Fixture</title>',
+    '  <title>AdGuard Agent Builtin Ad Fixture</title>',
     '  <script src="http://doubleclick.net:' + String(port) + '/tag/js/gpt.js"></script>',
     '</head>',
     '<body>',
-    '  <h1 id="builtin-ad-fixture-heading">AdGuard MCP Builtin Ad Fixture Page</h1>',
+    '  <h1 id="builtin-ad-fixture-heading">AdGuard Agent Builtin Ad Fixture Page</h1>',
     '</body>',
     '</html>',
   ].join('\n');

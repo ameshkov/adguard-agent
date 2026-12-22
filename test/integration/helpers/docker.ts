@@ -22,9 +22,9 @@ export async function listManagedContainers(
     'ps',
     '-a',
     '--filter',
-    'label=adguard-mcp.managed=true',
+    'label=adguard-agent.managed=true',
     '--filter',
-    'label=adguard-mcp.session=' + sessionName,
+    'label=adguard-agent.session=' + sessionName,
     '--format',
     '{{json .}}',
   ]);
@@ -128,7 +128,7 @@ export async function runVolumeNode(
       String(options.uid) + ':' + String(options.gid),
       '-v',
       volumeName + ':/data',
-      'adguard-mcp-browser:latest',
+      'adguard-agent-browser:latest',
       'node',
       '-e',
       script,
@@ -203,7 +203,7 @@ export async function createImageVariant(sourceImage: string, tag: string): Prom
     throw new Error('docker create returned an empty container id');
   }
   try {
-    await runDocker(['commit', '--change', 'ENV ADGUARD_MCP_TEST_VARIANT=1', created, tag]);
+    await runDocker(['commit', '--change', 'ENV ADGUARD_AGENT_TEST_VARIANT=1', created, tag]);
     const imageId = (await runDocker(['image', 'inspect', '--format', '{{.Id}}', tag])).trim();
     if (imageId.length === 0) {
       throw new Error('docker image inspect returned an empty image id');
@@ -249,7 +249,7 @@ export async function createStoppedContainer(options: {
 
 export async function startUnrelatedContainer(
   name: string,
-  image: string = 'adguard-mcp-browser:latest',
+  image: string = 'adguard-agent-browser:latest',
 ): Promise<string> {
   const { stdout } = await execFileAsync(
     'docker',

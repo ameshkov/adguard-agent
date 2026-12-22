@@ -1,5 +1,5 @@
 {
-  "name": "adguard-mcp",
+  "name": "adguard-agent",
   "version": "0.1.0",
   "description": "Stdio MCP server for Playwright browser tools and the AdGuard Browser Extension",
   "license": "GPL-3.0-only",
@@ -14,7 +14,7 @@
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "bin": {
-    "adguard-mcp": "dist/cli.js"
+    "adguard-agent": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -23,8 +23,7 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "engines": {
     "node": ">=26"
@@ -34,17 +33,17 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "oxlint src qa && pnpm knip && pnpm lint:gherkin",
     "lint:fix": "oxlint src qa --fix",
-    "lint:gherkin": "pnpm --filter @adguard-mcp/qa lint:gherkin",
+    "lint:gherkin": "pnpm --filter @adguard-agent/qa lint:gherkin",
     "knip": "knip --production",
     "format:check": "prettier --check .",
     "test:unit": "vitest run test/unit",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:unit",
-    "qa:run": "pnpm --filter @adguard-mcp/qa bdd:run",
+    "qa:run": "pnpm --filter @adguard-agent/qa bdd:run",
     "qa:mcp": "node qa/scripts/mcp-call.ts",
     "qa:fixtures": "node qa/scripts/fixture-server.ts",
     "prepack": "pnpm build",
     "prepublishOnly": "pnpm check",
-    "test:integration": "pnpm build && docker build -t adguard-mcp-browser:latest . && vitest run test/integration --config vitest.integration.config.ts"
+    "test:integration": "pnpm build && docker build -t adguard-agent-browser:latest . && vitest run test/integration --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

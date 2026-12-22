@@ -296,7 +296,7 @@ export function createBrowserManager(options: BrowserManagerOptions = {}): Brows
           throw new ExtensionAbortedError('AdGuard readiness was aborted');
         }
       }
-      log('AdGuard MCP worker: launching Chromium');
+      log('AdGuard Agent worker: launching Chromium');
       launched = await launch(profileDir, {
         headless: true,
         channel: 'chromium',
@@ -341,7 +341,7 @@ export function createBrowserManager(options: BrowserManagerOptions = {}): Brows
       if (signal.aborted) {
         throw new ExtensionAbortedError('AdGuard readiness was aborted');
       }
-      log('AdGuard MCP worker: browser ready');
+      log('AdGuard Agent worker: browser ready');
       if (profileMetaPath) {
         const extensionVersion = await readExtensionVersion(popup);
         assertLaunchedOpen();
@@ -379,7 +379,7 @@ export function createBrowserManager(options: BrowserManagerOptions = {}): Brows
       };
     } catch (error) {
       log(
-        'AdGuard MCP worker: browser startup failed: ' +
+        'AdGuard Agent worker: browser startup failed: ' +
           (error instanceof Error ? error.message : String(error)),
       );
       if (popup) {

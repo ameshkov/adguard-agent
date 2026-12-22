@@ -775,7 +775,7 @@ describe('acceptance', () => {
       .split('\n')
       .map((line) => line.trim())
       .filter((line) => line.length > 0);
-    expect(lines).toContain(sessionName + '\trunning\tadguard-mcp-browser:latest\tpersistent');
+    expect(lines).toContain(sessionName + '\trunning\tadguard-agent-browser:latest\tpersistent');
 
     await navigate(host2, fixture.url);
     const active = host2.callTool('browser_evaluate', {

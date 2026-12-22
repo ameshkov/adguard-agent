@@ -63,13 +63,13 @@ function makeSessionContainer(
     imageId: 'sha256:' + 'a'.repeat(64),
     running: true,
     labels: {
-      'adguard-mcp.managed': 'true',
-      'adguard-mcp.session': sessionName,
-      'adguard-mcp.workspace': workspacePath,
-      'adguard-mcp.persistent': 'false',
-      'adguard-mcp.image': 'adguard-mcp-browser:latest',
-      'adguard-mcp.uid': '501',
-      'adguard-mcp.gid': '20',
+      'adguard-agent.managed': 'true',
+      'adguard-agent.session': sessionName,
+      'adguard-agent.workspace': workspacePath,
+      'adguard-agent.persistent': 'false',
+      'adguard-agent.image': 'adguard-agent-browser:latest',
+      'adguard-agent.uid': '501',
+      'adguard-agent.gid': '20',
     },
     ...overrides,
   };
@@ -83,7 +83,7 @@ describe('cli', () => {
   const restrictedPaths: string[] = [];
 
   beforeEach(() => {
-    root = mkdtempSync(path.join(realpathSync(tmpdir()), 'adguard-mcp-cli-'));
+    root = mkdtempSync(path.join(realpathSync(tmpdir()), 'adguard-agent-cli-'));
     workspace = path.join(root, 'workspace');
     mkdirSync(workspace, { mode: 0o755 });
   });
@@ -100,7 +100,7 @@ describe('cli', () => {
       kind: 'serve',
       sessionName: 'default',
       workspace,
-      imageRef: 'adguard-mcp-browser:latest',
+      imageRef: 'adguard-agent-browser:latest',
       addHosts: [],
       persistent: false,
     });
@@ -109,9 +109,9 @@ describe('cli', () => {
       parseCliArgs(
         [],
         {
-          ADGUARD_MCP_SESSION: 'env-session',
-          ADGUARD_MCP_WORKSPACE: '/env/workspace',
-          ADGUARD_MCP_IMAGE: 'env-image:v1',
+          ADGUARD_AGENT_SESSION: 'env-session',
+          ADGUARD_AGENT_WORKSPACE: '/env/workspace',
+          ADGUARD_AGENT_IMAGE: 'env-image:v1',
         },
         workspace,
       ),
@@ -127,9 +127,9 @@ describe('cli', () => {
 
   it('parseCliArgs lets explicit flags win over environment', () => {
     const env = {
-      ADGUARD_MCP_SESSION: 'env-session',
-      ADGUARD_MCP_WORKSPACE: '/env/workspace',
-      ADGUARD_MCP_IMAGE: 'env-image:v1',
+      ADGUARD_AGENT_SESSION: 'env-session',
+      ADGUARD_AGENT_WORKSPACE: '/env/workspace',
+      ADGUARD_AGENT_IMAGE: 'env-image:v1',
     };
     expect(
       parseCliArgs(
@@ -193,7 +193,7 @@ describe('cli', () => {
       ).toThrowError(/session/i);
     }
     expect(() =>
-      resolveServeConfig([], { ADGUARD_MCP_SESSION: '' }, '/nonexistent/workspace', () => ({
+      resolveServeConfig([], { ADGUARD_AGENT_SESSION: '' }, '/nonexistent/workspace', () => ({
         uid: 0,
         gid: 0,
       })),
@@ -218,30 +218,30 @@ describe('cli', () => {
       ['close', 'extra'],
     ];
     for (const argv of cases) {
-      expect(() => parseCliArgs(argv, { ADGUARD_MCP_SESSION: 'env' }, workspace)).toThrowError(
+      expect(() => parseCliArgs(argv, { ADGUARD_AGENT_SESSION: 'env' }, workspace)).toThrowError(
         CliUsageError,
       );
     }
   });
 
-  it('parseCliArgs accepts --persistent and resolves ADGUARD_MCP_PERSISTENT 1 or true', () => {
+  it('parseCliArgs accepts --persistent and resolves ADGUARD_AGENT_PERSISTENT 1 or true', () => {
     expect(parseCliArgs([], {}, workspace)).toMatchObject({ persistent: false });
-    expect(parseCliArgs([], { ADGUARD_MCP_PERSISTENT: '1' }, workspace)).toMatchObject({
+    expect(parseCliArgs([], { ADGUARD_AGENT_PERSISTENT: '1' }, workspace)).toMatchObject({
       persistent: true,
     });
-    expect(parseCliArgs([], { ADGUARD_MCP_PERSISTENT: 'true' }, workspace)).toMatchObject({
+    expect(parseCliArgs([], { ADGUARD_AGENT_PERSISTENT: 'true' }, workspace)).toMatchObject({
       persistent: true,
     });
     for (const value of ['0', 'false', 'yes', '', 'TRUE']) {
-      expect(parseCliArgs([], { ADGUARD_MCP_PERSISTENT: value }, workspace)).toMatchObject({
+      expect(parseCliArgs([], { ADGUARD_AGENT_PERSISTENT: value }, workspace)).toMatchObject({
         persistent: false,
       });
     }
     expect(
-      parseCliArgs(['--persistent'], { ADGUARD_MCP_PERSISTENT: '0' }, workspace),
+      parseCliArgs(['--persistent'], { ADGUARD_AGENT_PERSISTENT: '0' }, workspace),
     ).toMatchObject({ persistent: true });
     expect(
-      parseCliArgs(['--persistent'], { ADGUARD_MCP_PERSISTENT: '1' }, workspace),
+      parseCliArgs(['--persistent'], { ADGUARD_AGENT_PERSISTENT: '1' }, workspace),
     ).toMatchObject({ persistent: true });
     for (const argv of [['--persistent=true'], ['--persistent=false'], ['--persistent=1']]) {
       expect(() => parseCliArgs(argv, {}, workspace)).toThrowError(CliUsageError);
@@ -254,7 +254,7 @@ describe('cli', () => {
       workspace: '/flag/ws',
       all: true,
     });
-    expect(parseCliArgs(['list'], { ADGUARD_MCP_WORKSPACE: '/env/ws' }, workspace)).toEqual({
+    expect(parseCliArgs(['list'], { ADGUARD_AGENT_WORKSPACE: '/env/ws' }, workspace)).toEqual({
       kind: 'list',
       workspace: '/env/ws',
       all: false,
@@ -262,7 +262,7 @@ describe('cli', () => {
     expect(
       parseCliArgs(
         ['close', '-s', 'flag-session', '--workspace', '/flag/ws'],
-        { ADGUARD_MCP_SESSION: 'env-session', ADGUARD_MCP_WORKSPACE: '/env/ws' },
+        { ADGUARD_AGENT_SESSION: 'env-session', ADGUARD_AGENT_WORKSPACE: '/env/ws' },
         workspace,
       ),
     ).toEqual({
@@ -270,7 +270,7 @@ describe('cli', () => {
       workspace: '/flag/ws',
       sessionName: 'flag-session',
     });
-    expect(parseCliArgs(['close'], { ADGUARD_MCP_SESSION: 'env-session' }, workspace)).toEqual({
+    expect(parseCliArgs(['close'], { ADGUARD_AGENT_SESSION: 'env-session' }, workspace)).toEqual({
       kind: 'close',
       workspace,
       sessionName: 'env-session',
@@ -278,7 +278,7 @@ describe('cli', () => {
     expect(
       parseCliArgs(
         ['close-all', '--workspace', '/flag/ws'],
-        { ADGUARD_MCP_WORKSPACE: '/env/ws' },
+        { ADGUARD_AGENT_WORKSPACE: '/env/ws' },
         workspace,
       ),
     ).toEqual({
@@ -292,7 +292,7 @@ describe('cli', () => {
     expect(
       parseCliArgs(
         ['delete-data', '--session', 'flag-session', '--workspace', '/flag/ws'],
-        { ADGUARD_MCP_SESSION: 'env-session', ADGUARD_MCP_WORKSPACE: '/env/ws' },
+        { ADGUARD_AGENT_SESSION: 'env-session', ADGUARD_AGENT_WORKSPACE: '/env/ws' },
         workspace,
       ),
     ).toEqual({
@@ -301,7 +301,7 @@ describe('cli', () => {
       sessionName: 'flag-session',
     });
     expect(
-      parseCliArgs(['delete-data'], { ADGUARD_MCP_SESSION: 'env-session' }, workspace),
+      parseCliArgs(['delete-data'], { ADGUARD_AGENT_SESSION: 'env-session' }, workspace),
     ).toEqual({
       kind: 'delete-data',
       workspace,
@@ -344,16 +344,16 @@ describe('cli', () => {
     const identity = () => ({ uid: 501, gid: 20 });
     expect(resolveServeConfig([], {}, workspace, identity).persistent).toBe(false);
     expect(
-      resolveServeConfig([], { ADGUARD_MCP_PERSISTENT: '1' }, workspace, identity).persistent,
+      resolveServeConfig([], { ADGUARD_AGENT_PERSISTENT: '1' }, workspace, identity).persistent,
     ).toBe(true);
     expect(
-      resolveServeConfig([], { ADGUARD_MCP_PERSISTENT: 'true' }, workspace, identity).persistent,
+      resolveServeConfig([], { ADGUARD_AGENT_PERSISTENT: 'true' }, workspace, identity).persistent,
     ).toBe(true);
     expect(
-      resolveServeConfig([], { ADGUARD_MCP_PERSISTENT: '0' }, workspace, identity).persistent,
+      resolveServeConfig([], { ADGUARD_AGENT_PERSISTENT: '0' }, workspace, identity).persistent,
     ).toBe(false);
     expect(
-      resolveServeConfig(['--persistent'], { ADGUARD_MCP_PERSISTENT: '0' }, workspace, identity)
+      resolveServeConfig(['--persistent'], { ADGUARD_AGENT_PERSISTENT: '0' }, workspace, identity)
         .persistent,
     ).toBe(true);
   });
@@ -400,35 +400,35 @@ describe('cli', () => {
     mkdirSync(otherWorkspace);
     const sessionA = makeSessionContainer(canonical, 'alpha', {
       labels: {
-        'adguard-mcp.managed': 'true',
-        'adguard-mcp.session': 'alpha',
-        'adguard-mcp.workspace': canonical,
-        'adguard-mcp.persistent': 'false',
-        'adguard-mcp.image': 'img:alpha',
-        'adguard-mcp.uid': '501',
-        'adguard-mcp.gid': '20',
+        'adguard-agent.managed': 'true',
+        'adguard-agent.session': 'alpha',
+        'adguard-agent.workspace': canonical,
+        'adguard-agent.persistent': 'false',
+        'adguard-agent.image': 'img:alpha',
+        'adguard-agent.uid': '501',
+        'adguard-agent.gid': '20',
       },
     });
     const sessionB = makeSessionContainer(canonical, 'beta', {
       labels: {
-        'adguard-mcp.managed': 'true',
-        'adguard-mcp.session': 'beta',
-        'adguard-mcp.workspace': canonical,
-        'adguard-mcp.persistent': 'true',
-        'adguard-mcp.image': 'img:beta',
-        'adguard-mcp.uid': '501',
-        'adguard-mcp.gid': '20',
+        'adguard-agent.managed': 'true',
+        'adguard-agent.session': 'beta',
+        'adguard-agent.workspace': canonical,
+        'adguard-agent.persistent': 'true',
+        'adguard-agent.image': 'img:beta',
+        'adguard-agent.uid': '501',
+        'adguard-agent.gid': '20',
       },
     });
     const otherSession = makeSessionContainer(otherWorkspace, 'other', {
       labels: {
-        'adguard-mcp.managed': 'true',
-        'adguard-mcp.session': 'other',
-        'adguard-mcp.workspace': realpathSync(otherWorkspace),
-        'adguard-mcp.persistent': 'false',
-        'adguard-mcp.image': 'img:other',
-        'adguard-mcp.uid': '501',
-        'adguard-mcp.gid': '20',
+        'adguard-agent.managed': 'true',
+        'adguard-agent.session': 'other',
+        'adguard-agent.workspace': realpathSync(otherWorkspace),
+        'adguard-agent.persistent': 'false',
+        'adguard-agent.image': 'img:other',
+        'adguard-agent.uid': '501',
+        'adguard-agent.gid': '20',
       },
     });
     const allContainers = [sessionB, otherSession, sessionA];
@@ -436,7 +436,8 @@ describe('cli', () => {
       listManagedContainers: vi.fn(async (options: { workspace?: string; all?: boolean }) =>
         allContainers.filter(
           (container) =>
-            options.all === true || container.labels['adguard-mcp.workspace'] === options.workspace,
+            options.all === true ||
+            container.labels['adguard-agent.workspace'] === options.workspace,
         ),
       ),
     });
@@ -527,9 +528,9 @@ describe('cli', () => {
     const canonical = realpathSync(workspace);
     const base = makeSessionContainer(canonical, 'sess');
     const candidates: ContainerInfo[] = [
-      { ...base, labels: { ...base.labels, 'adguard-mcp.managed': 'false' } },
-      { ...base, labels: { ...base.labels, 'adguard-mcp.session': 'other' } },
-      { ...base, labels: { ...base.labels, 'adguard-mcp.workspace': '/other/workspace' } },
+      { ...base, labels: { ...base.labels, 'adguard-agent.managed': 'false' } },
+      { ...base, labels: { ...base.labels, 'adguard-agent.session': 'other' } },
+      { ...base, labels: { ...base.labels, 'adguard-agent.workspace': '/other/workspace' } },
       { ...base, name: 'unexpected-container-name' },
     ];
     for (const candidate of candidates) {
@@ -694,11 +695,11 @@ describe('cli', () => {
     const canonicalBad = makeSessionContainer(canonical, 'bad');
     const conflictCases: ContainerInfo[] = [
       { ...canonicalBad, name: 'wrong-actual-name' },
-      { ...canonicalBad, labels: { ...canonicalBad.labels, 'adguard-mcp.managed': 'false' } },
-      { ...canonicalBad, labels: { ...canonicalBad.labels, 'adguard-mcp.workspace': '/other' } },
+      { ...canonicalBad, labels: { ...canonicalBad.labels, 'adguard-agent.managed': 'false' } },
+      { ...canonicalBad, labels: { ...canonicalBad.labels, 'adguard-agent.workspace': '/other' } },
       (() => {
         const labels = { ...canonicalBad.labels };
-        delete labels['adguard-mcp.session'];
+        delete labels['adguard-agent.session'];
         return { ...canonicalBad, labels };
       })(),
     ];
@@ -786,9 +787,9 @@ describe('cli', () => {
     const canonical = realpathSync(workspace);
     const base = makeSessionContainer(canonical, 'sess');
     const labelCases: Array<Record<string, string>> = [
-      { ...base.labels, 'adguard-mcp.managed': 'false' },
-      { ...base.labels, 'adguard-mcp.session': 'other' },
-      { ...base.labels, 'adguard-mcp.workspace': '/other/workspace' },
+      { ...base.labels, 'adguard-agent.managed': 'false' },
+      { ...base.labels, 'adguard-agent.session': 'other' },
+      { ...base.labels, 'adguard-agent.workspace': '/other/workspace' },
     ];
     for (const labels of labelCases) {
       for (const running of [true, false]) {
@@ -895,7 +896,7 @@ describe('cli', () => {
     const secondRun = vi.fn(async () => undefined);
     await runCli(
       [],
-      { ADGUARD_MCP_PERSISTENT: '1' },
+      { ADGUARD_AGENT_PERSISTENT: '1' },
       workspace,
       { stdout: captureStream().stream, stderr: captureStream().stream },
       { hostIdentity: cliHostIdentity, runServer: secondRun },
@@ -965,17 +966,17 @@ describe('cli', () => {
   it('resolveServeConfig validates image references and add-host entries', () => {
     const identity = () => ({ uid: 501, gid: 20 });
     expect(
-      resolveServeConfig(['--image', 'adguard-mcp-browser:latest'], {}, workspace, identity)
+      resolveServeConfig(['--image', 'adguard-agent-browser:latest'], {}, workspace, identity)
         .imageRef,
-    ).toBe('adguard-mcp-browser:latest');
+    ).toBe('adguard-agent-browser:latest');
     expect(
       resolveServeConfig(
-        ['--image', 'adguard-mcp-browser@sha256:' + 'a'.repeat(64)],
+        ['--image', 'adguard-agent-browser@sha256:' + 'a'.repeat(64)],
         {},
         workspace,
         identity,
       ).imageRef,
-    ).toBe('adguard-mcp-browser@sha256:' + 'a'.repeat(64));
+    ).toBe('adguard-agent-browser@sha256:' + 'a'.repeat(64));
     expect(isValidImageReference('ghcr.io/org/image:v1.2.3')).toBe(true);
     expect(isValidImageReference('localhost:5000/repo/image')).toBe(true);
     for (const bad of [
@@ -1021,7 +1022,7 @@ describe('cli', () => {
     expect(help).toContain('--session');
     expect(help).toContain('--workspace');
     expect(help).toContain('--persistent');
-    expect(help).toContain('ADGUARD_MCP_PERSISTENT=1 or true');
+    expect(help).toContain('ADGUARD_AGENT_PERSISTENT=1 or true');
     expect(help).toContain('--image');
     expect(help).toContain('--add-host');
     expect(help).toContain('list');

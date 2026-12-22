@@ -5,14 +5,14 @@ environment variables, and Docker container settings.
 
 ## MCP client configuration
 
-Start only `adguard-mcp` in the client configuration. Do not add wrapper
+Start only `adguard-agent` in the client configuration. Do not add wrapper
 commands or container arguments.
 
 ```json
 {
   "mcpServers": {
     "adguard": {
-      "command": "adguard-mcp",
+      "command": "adguard-agent",
       "args": ["--session", "default", "--workspace", "/absolute/path/to/workspace"]
     }
   }
@@ -25,13 +25,13 @@ the current directory of the host process.
 
 ## Host environment variables
 
-| Variable                 | Effect                                                                              |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| `ADGUARD_MCP_SESSION`    | Default session name when `-s` or `--session` is absent.                            |
-| `ADGUARD_MCP_WORKSPACE`  | Default workspace directory when `--workspace` is absent.                           |
-| `ADGUARD_MCP_PERSISTENT` | `1` or `true` enables a persistent profile when `--persistent` is absent.           |
-| `ADGUARD_MCP_IMAGE`      | Default worker image when `--image` is absent.                                      |
-| `DOCKER_HOST`            | Optional. Must be a local `unix://` socket endpoint; remote endpoints are rejected. |
+| Variable                   | Effect                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| `ADGUARD_AGENT_SESSION`    | Default session name when `-s` or `--session` is absent.                            |
+| `ADGUARD_AGENT_WORKSPACE`  | Default workspace directory when `--workspace` is absent.                           |
+| `ADGUARD_AGENT_PERSISTENT` | `1` or `true` enables a persistent profile when `--persistent` is absent.           |
+| `ADGUARD_AGENT_IMAGE`      | Default worker image when `--image` is absent.                                      |
+| `DOCKER_HOST`              | Optional. Must be a local `unix://` socket endpoint; remote endpoints are rejected. |
 
 When `DOCKER_HOST` is unset, the host inspects the active Docker context
 and requires its endpoint to be a local `unix://` socket.
@@ -42,12 +42,12 @@ The host sets these variables in the worker container. They are
 reference for worker development and diagnostics; do not pass them to
 the host CLI.
 
-| Variable               | Value                                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `ADGUARD_WORKER_TOKEN` | Required random bearer token for `/health` and `/mcp`.                                                                          |
-| `ADGUARD_PROFILE_DIR`  | Profile directory. Default `/tmp/profile`. Persistent sessions use `/data/profile`.                                             |
-| `HOME`                 | Set to `/tmp/adguard-mcp-home` by the container. The worker requires runtime directories under `/tmp` with private permissions. |
-| `XDG_CACHE_HOME`       | Set to `/tmp/adguard-mcp-cache` by the worker startup.                                                                          |
+| Variable               | Value                                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `ADGUARD_WORKER_TOKEN` | Required random bearer token for `/health` and `/mcp`.                                                                            |
+| `ADGUARD_PROFILE_DIR`  | Profile directory. Default `/tmp/profile`. Persistent sessions use `/data/profile`.                                               |
+| `HOME`                 | Set to `/tmp/adguard-agent-home` by the container. The worker requires runtime directories under `/tmp` with private permissions. |
+| `XDG_CACHE_HOME`       | Set to `/tmp/adguard-agent-cache` by the worker startup.                                                                          |
 
 ## Container settings
 
@@ -58,23 +58,23 @@ The host runs one container per workspace and session:
 | User              | Host UID and GID. Root is refused.                                   |
 | Published port    | `127.0.0.1::8765` to container port `8765`. The host port is random. |
 | Workspace mount   | Host workspace to `/work`, read-write.                               |
-| Persistent volume | Named volume `adguard-mcp-data-<hash>` to `/data`.                   |
+| Persistent volume | Named volume `adguard-agent-data-<hash>` to `/data`.                 |
 | Extension         | `/opt/adguard`, loaded by Chromium.                                  |
 | License files     | `/app/LICENSE`, `/app/THIRD_PARTY_NOTICES.md`.                       |
 | Worker token      | Passed only through the Docker child environment.                    |
 
-Container names use `adguard-mcp-<session-slug>-<hash>`. Managed
+Container names use `adguard-agent-<session-slug>-<hash>`. Managed
 containers carry these labels:
 
-| Label                    | Value                    |
-| ------------------------ | ------------------------ |
-| `adguard-mcp.managed`    | `true`                   |
-| `adguard-mcp.session`    | Session name             |
-| `adguard-mcp.workspace`  | Canonical workspace path |
-| `adguard-mcp.persistent` | `true` or `false`        |
-| `adguard-mcp.image`      | Image reference          |
-| `adguard-mcp.uid`        | Host UID                 |
-| `adguard-mcp.gid`        | Host GID                 |
+| Label                      | Value                    |
+| -------------------------- | ------------------------ |
+| `adguard-agent.managed`    | `true`                   |
+| `adguard-agent.session`    | Session name             |
+| `adguard-agent.workspace`  | Canonical workspace path |
+| `adguard-agent.persistent` | `true` or `false`        |
+| `adguard-agent.image`      | Image reference          |
+| `adguard-agent.uid`        | Host UID                 |
+| `adguard-agent.gid`        | Host GID                 |
 
 ## Paths inside the worker
 
@@ -85,8 +85,8 @@ containers carry these labels:
 | `/data/profile`               | Persistent Chromium and extension profile.                                                   |
 | `/data/meta.json`             | Persistent profile metadata (version, worker/extension/Chromium versions, UID, GID).         |
 | `/tmp/profile`                | Temporary Chromium and extension profile.                                                    |
-| `/tmp/adguard-mcp-home`       | Worker `HOME`, mode 0700.                                                                    |
-| `/tmp/adguard-mcp-cache`      | Worker cache directory, mode 0700.                                                           |
+| `/tmp/adguard-agent-home`     | Worker `HOME`, mode 0700.                                                                    |
+| `/tmp/adguard-agent-cache`    | Worker cache directory, mode 0700.                                                           |
 | `/opt/adguard`                | Unmodified AdGuard Browser Extension v5.6.3.                                                 |
 | `/app/LICENSE`                | GNU GPL-3.0 license text.                                                                    |
 | `/app/THIRD_PARTY_NOTICES.md` | Third-party notices and source offer.                                                        |

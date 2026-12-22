@@ -309,7 +309,7 @@ export function createHostRuntime(config: ServeConfig, deps: HostRuntimeDeps = {
       }
       await docker.forceRemoveContainer(pinnedContainerId);
       log(
-        'adguard-mcp: browser_close forced termination of container ' +
+        'adguard-agent: browser_close forced termination of container ' +
           pinnedContainerId +
           '; profile flush may be incomplete.',
       );
@@ -448,7 +448,7 @@ export async function runStdioServer(
   const stderr = deps.stderr ?? process.stderr;
   const runtime = deps.runtime ?? createHostRuntime(config, deps);
   const server = new Server(
-    { name: 'adguard-mcp', version: PACKAGE_VERSION },
+    { name: 'adguard-agent', version: PACKAGE_VERSION },
     { capabilities: { tools: {} } },
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
@@ -479,7 +479,7 @@ export async function runStdioServer(
         await runtime.close();
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        stderr.write('adguard-mcp: ' + message + '\n');
+        stderr.write('adguard-agent: ' + message + '\n');
       }
       try {
         await transport.close();

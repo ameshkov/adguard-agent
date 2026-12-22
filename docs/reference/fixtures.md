@@ -8,7 +8,7 @@ publishes host port 8099 and forwards to the VM process.
 
 | Path                       | Served content                                                                    |
 | -------------------------- | --------------------------------------------------------------------------------- |
-| `/index.html` (and `/`)    | Static page with `#fixture-heading` text `AdGuard MCP QA Fixture`                 |
+| `/index.html` (and `/`)    | Static page with `#fixture-heading` text `AdGuard Agent QA Fixture`               |
 | `/ad-fixture.html`         | Page that loads `/ad-script.js`, which sets `window.__fixtureAdLoaded = true`     |
 | `/ad-script.js`            | Script setting `window.__fixtureAdLoaded = true`                                  |
 | `/upload.html`             | Page with `#file-input` that sets `window.__uploadedFile` to the chosen file name |

@@ -1,6 +1,6 @@
 ---
 name: qa-test-planning
-description: Analyze a changeset (commit, branch, or feature) against the AdGuard MCP server's manual Gherkin QA plans, map its behaviors to existing test cases, add or update scenarios for missing coverage, and select a curated list of test cases to run in a manual QA session. Use when asked to check QA coverage for a commit or branch, update feature files, add scenarios, or pick which test cases to run to validate a change.
+description: Analyze a changeset (commit, branch, or feature) against the AdGuard Agent's manual Gherkin QA plans, map its behaviors to existing test cases, add or update scenarios for missing coverage, and select a curated list of test cases to run in a manual QA session. Use when asked to check QA coverage for a commit or branch, update feature files, add scenarios, or pick which test cases to run to validate a change.
 ---
 
 # QA Test Planning for Changesets
@@ -31,7 +31,7 @@ Do not assume this is a server, a specific runtime, or the host package
 manager. The root scripts `pnpm qa:run`, `pnpm lint:gherkin`, and
 `pnpm qa:mcp` are normally run from the repository root; the
 `qa/package.json` scripts are also available through
-`pnpm --filter @adguard-mcp/qa`.
+`pnpm --filter @adguard-agent/qa`.
 
 ## When this applies
 

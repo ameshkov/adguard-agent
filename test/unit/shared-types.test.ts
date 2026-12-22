@@ -18,7 +18,7 @@ describe('shared types', () => {
     expect(API_PROTOCOL).toBe(1);
     expect(WORKER_PORT).toBe(8765);
     expect(DEFAULT_SESSION_NAME).toBe('default');
-    expect(DEFAULT_IMAGE).toBe('adguard-mcp-browser:latest');
+    expect(DEFAULT_IMAGE).toBe('adguard-agent-browser:latest');
     expect(SESSION_NAME_PATTERN.test('default')).toBe(true);
     expect(SESSION_NAME_PATTERN.test('A.b_c-1')).toBe(true);
     expect(SESSION_NAME_PATTERN.test('has space')).toBe(false);

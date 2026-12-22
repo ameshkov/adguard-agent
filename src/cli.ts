@@ -158,15 +158,15 @@ export function parseCliArgs(argv: string[], env: NodeJS.ProcessEnv, cwd: string
     throw new CliUsageError('Unexpected argument or command: ' + arg);
   }
 
-  const resolvedWorkspace = workspace ?? env.ADGUARD_MCP_WORKSPACE ?? cwd;
+  const resolvedWorkspace = workspace ?? env.ADGUARD_AGENT_WORKSPACE ?? cwd;
   if (command === 'serve') {
     return {
       kind: 'serve',
-      sessionName: sessionName ?? env.ADGUARD_MCP_SESSION ?? DEFAULT_SESSION_NAME,
+      sessionName: sessionName ?? env.ADGUARD_AGENT_SESSION ?? DEFAULT_SESSION_NAME,
       workspace: resolvedWorkspace,
-      imageRef: imageRef ?? env.ADGUARD_MCP_IMAGE ?? DEFAULT_IMAGE,
+      imageRef: imageRef ?? env.ADGUARD_AGENT_IMAGE ?? DEFAULT_IMAGE,
       addHosts,
-      persistent: persistentFlag || isPersistentEnv(env.ADGUARD_MCP_PERSISTENT),
+      persistent: persistentFlag || isPersistentEnv(env.ADGUARD_AGENT_PERSISTENT),
     };
   }
   if (command === 'list') {
@@ -175,7 +175,7 @@ export function parseCliArgs(argv: string[], env: NodeJS.ProcessEnv, cwd: string
   if (command === 'close-all') {
     return { kind: 'close-all', workspace: resolvedWorkspace };
   }
-  const resolvedSession = sessionName ?? env.ADGUARD_MCP_SESSION ?? DEFAULT_SESSION_NAME;
+  const resolvedSession = sessionName ?? env.ADGUARD_AGENT_SESSION ?? DEFAULT_SESSION_NAME;
   if (command === 'close') {
     return { kind: 'close', workspace: resolvedWorkspace, sessionName: resolvedSession };
   }
@@ -379,19 +379,19 @@ function isValidAddHost(entry: string): boolean {
 export function formatHelp(): string {
   return [
     'Usage:',
-    '  adguard-mcp [options]',
-    '  adguard-mcp list [--all] [--workspace <dir>]',
-    '  adguard-mcp close [-s <name>] [--workspace <dir>]',
-    '  adguard-mcp close-all [--workspace <dir>]',
-    '  adguard-mcp delete-data [-s <name>] [--workspace <dir>]',
+    '  adguard-agent [options]',
+    '  adguard-agent list [--all] [--workspace <dir>]',
+    '  adguard-agent close [-s <name>] [--workspace <dir>]',
+    '  adguard-agent close-all [--workspace <dir>]',
+    '  adguard-agent delete-data [-s <name>] [--workspace <dir>]',
     '',
     'Runs the stdio MCP server for an AdGuard browser session or manages session containers.',
     '',
     'Options:',
-    '  -s, --session <name>      Session name (env: ADGUARD_MCP_SESSION, default: default)',
-    '      --workspace <dir>     Workspace directory mounted at /work (env: ADGUARD_MCP_WORKSPACE, default: current directory)',
-    '      --persistent          Mount a persistent profile volume at /data (env: ADGUARD_MCP_PERSISTENT=1 or true)',
-    '      --image <ref>         Worker image reference (env: ADGUARD_MCP_IMAGE, default: ' +
+    '  -s, --session <name>      Session name (env: ADGUARD_AGENT_SESSION, default: default)',
+    '      --workspace <dir>     Workspace directory mounted at /work (env: ADGUARD_AGENT_WORKSPACE, default: current directory)',
+    '      --persistent          Mount a persistent profile volume at /data (env: ADGUARD_AGENT_PERSISTENT=1 or true)',
+    '      --image <ref>         Worker image reference (env: ADGUARD_AGENT_IMAGE, default: ' +
       DEFAULT_IMAGE +
       ')',
     '      --add-host <host:ip>  Add a Docker host entry; repeatable',
@@ -449,10 +449,10 @@ async function runSessionCommand(
     });
     const rows = containers
       .map((container) => ({
-        sessionName: container.labels['adguard-mcp.session'] ?? '',
-        imageRef: container.labels['adguard-mcp.image'] ?? '',
+        sessionName: container.labels['adguard-agent.session'] ?? '',
+        imageRef: container.labels['adguard-agent.image'] ?? '',
         persistence:
-          container.labels['adguard-mcp.persistent'] === 'true' ? 'persistent' : 'temporary',
+          container.labels['adguard-agent.persistent'] === 'true' ? 'persistent' : 'temporary',
       }))
       .sort((left, right) => {
         if (left.sessionName < right.sessionName) {
@@ -499,7 +499,7 @@ async function runSessionCommand(
     const containers = await docker.listManagedContainers({ workspace, all: false });
     const targets: SessionStopTarget[] = [];
     for (const container of containers) {
-      const sessionLabel = container.labels['adguard-mcp.session'] ?? '';
+      const sessionLabel = container.labels['adguard-agent.session'] ?? '';
       const canonicalName = containerNameFor(workspace, sessionLabel);
       assertManagedSessionLabels(container, {
         workspace,
@@ -531,7 +531,7 @@ async function runSessionCommand(
       io.stderr.write(
         'Session "' +
           parsed.sessionName +
-          '" is running. Close the session first with: adguard-mcp close -s ' +
+          '" is running. Close the session first with: adguard-agent close -s ' +
           parsed.sessionName +
           '\n',
       );

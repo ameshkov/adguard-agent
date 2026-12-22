@@ -73,7 +73,7 @@ function getDockerShimDir(): string | undefined {
   if (realDocker.length === 0) {
     return undefined;
   }
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'adguard-mcp-docker-shim-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'adguard-agent-docker-shim-'));
   const scriptPath = path.join(dir, 'docker');
   const script = [
     '#!/usr/bin/env node',
@@ -154,7 +154,7 @@ async function ensureHostProxy(workerHostPort: number): Promise<number> {
   let existing = hostProxies.get(workerHostPort);
   if (!existing) {
     existing = (async () => {
-      const name = 'adguard-mcp-test-worker-proxy-' + randomUUID().slice(0, 8);
+      const name = 'adguard-agent-test-worker-proxy-' + randomUUID().slice(0, 8);
       const { stdout } = await execFileAsync(
         'docker',
         [
@@ -170,8 +170,8 @@ async function ensureHostProxy(workerHostPort: number): Promise<number> {
           '-e',
           'TARGET_PORT=' + String(workerHostPort),
           '--label',
-          'adguard-mcp.test-proxy=true',
-          'adguard-mcp-browser:latest',
+          'adguard-agent.test-proxy=true',
+          'adguard-agent-browser:latest',
           'node',
           '-e',
           PROXY_SCRIPT,
@@ -437,7 +437,7 @@ export async function startMcpHost(options: StartMcpHostOptions): Promise<HostHa
       stderrText += chunk;
     },
   });
-  const client = new Client({ name: 'adguard-mcp-integration-client', version: PACKAGE_VERSION });
+  const client = new Client({ name: 'adguard-agent-integration-client', version: PACKAGE_VERSION });
 
   const containerName = containerNameFor(realpathSync(options.workspace), options.sessionName);
   let watcherStopped = false;

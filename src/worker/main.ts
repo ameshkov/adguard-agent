@@ -218,7 +218,7 @@ export function createWorkerHttpServer(options: WorkerHttpServerOptions): Worker
 
   const createMcpServer = (): Server => {
     const mcpServer = new Server(
-      { name: 'adguard-mcp-worker', version: workerVersion },
+      { name: 'adguard-agent-worker', version: workerVersion },
       { capabilities: { tools: {} } },
     );
     mcpServer.setRequestHandler(ListToolsRequestSchema, async () => ({
@@ -698,7 +698,7 @@ export async function startWorkerRuntime(
   });
   const address = server.address();
   const boundPort = typeof address === 'object' && address !== null ? address.port : port;
-  const listeningLine = 'AdGuard MCP worker listening on 0.0.0.0:' + String(boundPort);
+  const listeningLine = 'AdGuard Agent worker listening on 0.0.0.0:' + String(boundPort);
   if (logs) {
     logs.log(listeningLine);
   } else {

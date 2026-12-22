@@ -62,7 +62,7 @@ export async function createPlaywrightBridge(
     options.createConnection ?? ((config, getContext) => createConnection(config, getContext));
   const server = await factory(PLAYWRIGHT_MCP_CONFIG, options.getContext);
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: 'adguard-mcp-worker', version: PACKAGE_VERSION });
+  const client = new Client({ name: 'adguard-agent-worker', version: PACKAGE_VERSION });
   await server.connect(serverTransport);
   await client.connect(clientTransport, { timeout: IN_PROCESS_REQUEST_TIMEOUT_MS });
 

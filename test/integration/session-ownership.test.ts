@@ -277,7 +277,7 @@ describe('session ownership and lifecycle', () => {
     const temporaryHost = await spawnHost({ workspace, sessionName });
     const result = await temporaryHost.callTool('adguard_status', {});
     const text = expectToolError(result, '[session_config_mismatch]');
-    expect(text).toContain('adguard-mcp close -s ' + sessionName);
+    expect(text).toContain('adguard-agent close -s ' + sessionName);
     const after = await listManagedContainers(sessionName);
     expect(after).toHaveLength(1);
     expect(after[0]!.id).toBe(originalId);
@@ -293,7 +293,7 @@ describe('session ownership and lifecycle', () => {
     const elapsed = Date.now() - startedAt;
     const text = expectToolError(result, '[session_closing]');
     expect(text).toContain(containerNameFor(workspace, sessionName));
-    expect(text).toContain('adguard-mcp close -s ' + sessionName);
+    expect(text).toContain('adguard-agent close -s ' + sessionName);
     expect(elapsed).toBeGreaterThanOrEqual(24_000);
     const containers = await listManagedContainers(sessionName);
     expect(containers).toHaveLength(1);

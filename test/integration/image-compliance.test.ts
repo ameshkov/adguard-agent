@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { imageDefaultUser, readImageFile, runImageNode } from './helpers/docker.js';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
-const IMAGE = 'adguard-mcp-browser:latest';
+const IMAGE = 'adguard-agent-browser:latest';
 const SOURCE_URL = 'https://github.com/AdguardTeam/AdguardBrowserExtension/tree/v5.6.3';
 const ARCHIVE_URL =
   'https://github.com/AdguardTeam/AdguardBrowserExtension/releases/download/v5.6.3/chrome-mv3.zip';

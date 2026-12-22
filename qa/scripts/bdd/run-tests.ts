@@ -14,7 +14,7 @@
  * a TTY and reads input line-by-line from stdin otherwise.
  *
  * Usage:
- *   pnpm qa:run (or pnpm --filter @adguard-mcp/qa bdd:run)
+ *   pnpm qa:run (or pnpm --filter @adguard-agent/qa bdd:run)
  *   pnpm qa:run --list
  *   pnpm qa:run --feature adguard-control
  *   pnpm qa:run --id @TC-ADGUARD-2

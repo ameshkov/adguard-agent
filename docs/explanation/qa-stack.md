@@ -1,6 +1,6 @@
 # About the QA stack
 
-The QA stack exercises the AdGuard MCP server end-to-end with real
+The QA stack exercises the AdGuard Agent end-to-end with real
 Docker containers, Chromium, and the bundled AdGuard Browser Extension.
 It consists of:
 

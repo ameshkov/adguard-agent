@@ -1,5 +1,5 @@
 /**
- * Small manual QA helper for the AdGuard MCP stdio server.
+ * Small manual QA helper for the AdGuard Agent stdio server.
  *
  * Usage:
  *   node qa/scripts/mcp-call.ts [options] tools
@@ -67,7 +67,7 @@ function createDockerShim(): string | undefined {
   if (realDocker.length === 0) {
     return undefined;
   }
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'adguard-mcp-qa-shim-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'adguard-agent-qa-shim-'));
   const scriptPath = path.join(dir, 'docker');
   const script = [
     '#!/usr/bin/env node',
@@ -171,7 +171,7 @@ function sleep(ms: number): Promise<void> {
 function containerNameFor(workspacePath: string, sessionName: string): string {
   const key = workspacePath + '\0' + sessionName;
   const hash = createHash('sha256').update(key).digest('hex').slice(0, 12);
-  return 'adguard-mcp-' + sessionName.toLowerCase().slice(0, 24) + '-' + hash;
+  return 'adguard-agent-' + sessionName.toLowerCase().slice(0, 24) + '-' + hash;
 }
 
 function removeContainer(nameOrId: string): void {
@@ -200,7 +200,7 @@ function createSandboxBridge(options: {
     if (!vmGateway) {
       return;
     }
-    const name = 'adguard-mcp-qa-worker-proxy-' + randomUUID().slice(0, 8);
+    const name = 'adguard-agent-qa-worker-proxy-' + randomUUID().slice(0, 8);
     proxyContainerId = execFileSync(
       'docker',
       [
@@ -216,7 +216,7 @@ function createSandboxBridge(options: {
         '-e',
         'TARGET_PORT=' + String(workerHostPort),
         '--label',
-        'adguard-mcp.qa-worker-proxy=true',
+        'adguard-agent.qa-worker-proxy=true',
         options.workerImage,
         'node',
         '-e',
@@ -378,10 +378,10 @@ const transport = new StdioClientTransport({
   cwd: workspace,
   env,
 });
-const client = new Client({ name: 'adguard-mcp-manual-qa', version: '1.0.0' });
+const client = new Client({ name: 'adguard-agent-manual-qa', version: '1.0.0' });
 const bridge = createSandboxBridge({
   containerName: containerNameFor(canonicalWorkspace, values.session),
-  workerImage: values.image ?? 'adguard-mcp-browser:latest',
+  workerImage: values.image ?? 'adguard-agent-browser:latest',
 });
 let watchTask: Promise<void> | undefined;
 try {

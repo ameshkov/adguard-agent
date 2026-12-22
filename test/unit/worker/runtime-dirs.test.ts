@@ -34,43 +34,43 @@ describe('prepareRuntimeDirs', () => {
     }
   });
 
-  it('prepareRuntimeDirs creates /tmp/adguard-mcp-home and /tmp/adguard-mcp-cache with mode 0700 and writable access for the runtime UID', () => {
-    const hadHome = existsSync('/tmp/adguard-mcp-home');
-    const hadCache = existsSync('/tmp/adguard-mcp-cache');
+  it('prepareRuntimeDirs creates /tmp/adguard-agent-home and /tmp/adguard-agent-cache with mode 0700 and writable access for the runtime UID', () => {
+    const hadHome = existsSync('/tmp/adguard-agent-home');
+    const hadCache = existsSync('/tmp/adguard-agent-cache');
     const result = prepareRuntimeDirs();
     expect(result).toEqual({
-      homeDir: '/tmp/adguard-mcp-home',
-      cacheDir: '/tmp/adguard-mcp-cache',
+      homeDir: '/tmp/adguard-agent-home',
+      cacheDir: '/tmp/adguard-agent-cache',
     });
     if (!hadHome) {
-      created.push('/tmp/adguard-mcp-home');
+      created.push('/tmp/adguard-agent-home');
     }
     if (!hadCache) {
-      created.push('/tmp/adguard-mcp-cache');
+      created.push('/tmp/adguard-agent-cache');
     }
     for (const dir of [result.homeDir, result.cacheDir]) {
       expect(statSync(dir).isDirectory()).toBe(true);
       expect(statSync(dir).mode & 0o777).toBe(0o700);
       accessSync(dir, constants.R_OK | constants.W_OK);
     }
-    expect(process.env.HOME).toBe('/tmp/adguard-mcp-home');
-    expect(process.env.XDG_CACHE_HOME).toBe('/tmp/adguard-mcp-cache');
+    expect(process.env.HOME).toBe('/tmp/adguard-agent-home');
+    expect(process.env.XDG_CACHE_HOME).toBe('/tmp/adguard-agent-cache');
   });
 
   it('prepareRuntimeDirs ignores inherited HOME and rejects explicit paths outside /tmp or paths that fail the writability check', () => {
     process.env.HOME = '/home/node';
     const defaults = prepareRuntimeDirs();
-    expect(defaults.homeDir).toBe('/tmp/adguard-mcp-home');
-    expect(defaults.cacheDir).toBe('/tmp/adguard-mcp-cache');
-    if (!existsSync('/tmp/adguard-mcp-home')) {
-      created.push('/tmp/adguard-mcp-home');
+    expect(defaults.homeDir).toBe('/tmp/adguard-agent-home');
+    expect(defaults.cacheDir).toBe('/tmp/adguard-agent-cache');
+    if (!existsSync('/tmp/adguard-agent-home')) {
+      created.push('/tmp/adguard-agent-home');
     }
-    if (!existsSync('/tmp/adguard-mcp-cache')) {
-      created.push('/tmp/adguard-mcp-cache');
+    if (!existsSync('/tmp/adguard-agent-cache')) {
+      created.push('/tmp/adguard-agent-cache');
     }
     expect(process.env.HOME).not.toBe('/home/node');
 
-    const base = '/tmp/adguard-mcp-runtime-' + randomUUID();
+    const base = '/tmp/adguard-agent-runtime-' + randomUUID();
     const homeDir = path.join(base, 'home');
     const cacheDir = path.join(base, 'cache');
     const explicit = prepareRuntimeDirs({ homeDir, cacheDir });
@@ -93,7 +93,7 @@ describe('prepareRuntimeDirs', () => {
     writeFileSync(filePath, 'file');
     expect(() => prepareRuntimeDirs({ homeDir: filePath })).toThrow();
 
-    const blockedParent = mkdtempSync(path.join(tmpdir(), 'adguard-mcp-blocked-'));
+    const blockedParent = mkdtempSync(path.join(tmpdir(), 'adguard-agent-blocked-'));
     created.push(blockedParent);
     // A path whose parent is a regular file fails creation and therefore the writability check.
     expect(() =>

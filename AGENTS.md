@@ -66,7 +66,7 @@ documentation to this file.
 ### System Design
 
 - **One worker session per workspace and session name**: deterministic
-  container names and `adguard-mcp.*` labels identify managed containers.
+  container names and `adguard-agent.*` labels identify managed containers.
   Inspect labels and image identity before reuse or removal, and reject
   unrelated or mismatched containers with `[conflict]` or
   `[session_config_mismatch]`.
@@ -212,7 +212,7 @@ Layer rules:
   dependencies (`deps`, Docker runner, sleep/now functions, launch
   functions, and fake bridges) instead of waiting on real services.
 - **Integration tests**: live under `test/integration/` and exercise the
-  real Docker worker image `adguard-mcp-browser:latest`, Chromium, and the
+  real Docker worker image `adguard-agent-browser:latest`, Chromium, and the
   bundled AdGuard extension. Use the shared helpers in
   `test/integration/helpers/` (`worker-harness.ts`, `mcp-host.ts`,
   `docker.ts`) and `test/fixtures/page-server.ts`.
@@ -286,8 +286,8 @@ Layer rules:
   changes.
 - **Runtime configuration**: document host options and environment variables
   in `docs/reference/cli.md` and `docs/reference/configuration.md`. Explicit
-  CLI flags win over `ADGUARD_MCP_SESSION`, `ADGUARD_MCP_WORKSPACE`,
-  `ADGUARD_MCP_IMAGE`, and `ADGUARD_MCP_PERSISTENT`. The worker requires
+  CLI flags win over `ADGUARD_AGENT_SESSION`, `ADGUARD_AGENT_WORKSPACE`,
+  `ADGUARD_AGENT_IMAGE`, and `ADGUARD_AGENT_PERSISTENT`. The worker requires
   `ADGUARD_WORKER_TOKEN`, uses `ADGUARD_PROFILE_DIR` for persistent
   profiles, and keeps runtime home/cache directories under `/tmp` with
   private permissions.

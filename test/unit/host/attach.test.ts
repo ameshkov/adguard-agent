@@ -21,7 +21,7 @@ const otherImageId = 'sha256:' + 'b'.repeat(64);
 const config: ServeConfig = {
   sessionName: 'sess',
   workspace: '/abs/workspace',
-  imageRef: 'adguard-mcp-browser:latest',
+  imageRef: 'adguard-agent-browser:latest',
   addHosts: ['host.docker.internal:host-gateway'],
   persistent: false,
   uid: 501,
@@ -29,13 +29,13 @@ const config: ServeConfig = {
 };
 const containerName = containerNameFor(config.workspace, config.sessionName);
 const labels = {
-  'adguard-mcp.managed': 'true',
-  'adguard-mcp.session': 'sess',
-  'adguard-mcp.workspace': '/abs/workspace',
-  'adguard-mcp.persistent': 'false',
-  'adguard-mcp.image': 'adguard-mcp-browser:latest',
-  'adguard-mcp.uid': '501',
-  'adguard-mcp.gid': '20',
+  'adguard-agent.managed': 'true',
+  'adguard-agent.session': 'sess',
+  'adguard-agent.workspace': '/abs/workspace',
+  'adguard-agent.persistent': 'false',
+  'adguard-agent.image': 'adguard-agent-browser:latest',
+  'adguard-agent.uid': '501',
+  'adguard-agent.gid': '20',
 };
 
 function makeFakeWorkerClient() {
@@ -276,9 +276,9 @@ describe('attachSession', () => {
 
   it('attachSession rejects unrelated container holding session name with [conflict]', async () => {
     const unrelatedCases: Array<Record<string, string>> = [
-      { ...labels, 'adguard-mcp.managed': 'false' },
-      { ...labels, 'adguard-mcp.session': 'other-session' },
-      { ...labels, 'adguard-mcp.workspace': '/other/workspace' },
+      { ...labels, 'adguard-agent.managed': 'false' },
+      { ...labels, 'adguard-agent.session': 'other-session' },
+      { ...labels, 'adguard-agent.workspace': '/other/workspace' },
     ];
     for (const candidateLabels of unrelatedCases) {
       const runSessionContainer = vi.fn(async () => 'should-not-run');
@@ -430,11 +430,11 @@ describe('attachSession', () => {
 
   it('attachSession validates persistence mode, image reference label, image ID, UID, GID, and running state and returns session_config_mismatch with a close action', async () => {
     const mismatches: ContainerInfo[] = [
-      makeDockerInfo({ labels: { ...labels, 'adguard-mcp.persistent': 'true' } }),
-      makeDockerInfo({ labels: { ...labels, 'adguard-mcp.image': 'other:latest' } }),
+      makeDockerInfo({ labels: { ...labels, 'adguard-agent.persistent': 'true' } }),
+      makeDockerInfo({ labels: { ...labels, 'adguard-agent.image': 'other:latest' } }),
       makeDockerInfo({ imageId: otherImageId }),
-      makeDockerInfo({ labels: { ...labels, 'adguard-mcp.uid': '999' } }),
-      makeDockerInfo({ labels: { ...labels, 'adguard-mcp.gid': '999' } }),
+      makeDockerInfo({ labels: { ...labels, 'adguard-agent.uid': '999' } }),
+      makeDockerInfo({ labels: { ...labels, 'adguard-agent.gid': '999' } }),
       makeDockerInfo({ running: false }),
     ];
     for (const existing of mismatches) {
@@ -463,7 +463,7 @@ describe('attachSession', () => {
       } catch (error) {
         expect(error).toBeInstanceOf(ToolFailureError);
         expect(error).toMatchObject({ prefix: '[session_config_mismatch]' });
-        expect((error as Error).message).toContain('adguard-mcp close -s sess');
+        expect((error as Error).message).toContain('adguard-agent close -s sess');
       }
       expect(runSessionContainer).not.toHaveBeenCalled();
       expect(forceRemoveContainer).not.toHaveBeenCalled();
@@ -474,9 +474,9 @@ describe('attachSession', () => {
 
   it('attachSession treats non-managed, wrong session, or wrong workspace containers as conflict without removing them', async () => {
     const conflicts: ContainerInfo[] = [
-      makeDockerInfo({ labels: { ...labels, 'adguard-mcp.managed': 'false' } }),
-      makeDockerInfo({ labels: { ...labels, 'adguard-mcp.session': 'other' } }),
-      makeDockerInfo({ labels: { ...labels, 'adguard-mcp.workspace': '/other/workspace' } }),
+      makeDockerInfo({ labels: { ...labels, 'adguard-agent.managed': 'false' } }),
+      makeDockerInfo({ labels: { ...labels, 'adguard-agent.session': 'other' } }),
+      makeDockerInfo({ labels: { ...labels, 'adguard-agent.workspace': '/other/workspace' } }),
     ];
     for (const existing of conflicts) {
       const runSessionContainer = vi.fn(async () => 'should-not-run');
@@ -513,7 +513,7 @@ describe('attachSession', () => {
     const persistentConfig: ServeConfig = { ...config, persistent: true };
     const persistentLabels = {
       ...labels,
-      'adguard-mcp.persistent': 'true',
+      'adguard-agent.persistent': 'true',
     };
     const runSpecs: unknown[] = [];
     const docker: DockerAdapter = {
@@ -614,7 +614,7 @@ describe('attachSession', () => {
     });
 
     const unrelated = makeConflictDocker(
-      makeDockerInfo({ labels: { ...labels, 'adguard-mcp.managed': 'false' } }),
+      makeDockerInfo({ labels: { ...labels, 'adguard-agent.managed': 'false' } }),
     );
     await expect(
       attachSession({
@@ -639,7 +639,7 @@ describe('attachSession', () => {
       throw new Error('expected config mismatch');
     } catch (error) {
       expect(error).toMatchObject({ prefix: '[session_config_mismatch]' });
-      expect((error as Error).message).toContain('adguard-mcp close -s sess');
+      expect((error as Error).message).toContain('adguard-agent close -s sess');
     }
     expect(mismatched.forceRemoveContainer).not.toHaveBeenCalled();
   });
@@ -801,7 +801,7 @@ describe('attachSession', () => {
       expect(error).toBeInstanceOf(ToolFailureError);
       expect(error).toMatchObject({ prefix: '[session_closing]' });
       expect((error as Error).message).toContain(containerName);
-      expect((error as Error).message).toContain('adguard-mcp close -s sess');
+      expect((error as Error).message).toContain('adguard-agent close -s sess');
     }
     expect(clock).toBe(25_000);
     expect(sleeps.every((ms) => ms === 250)).toBe(true);
@@ -861,7 +861,7 @@ describe('attachSession', () => {
       expect(error).toBeInstanceOf(ToolFailureError);
       expect(error).toMatchObject({ prefix: '[session_config_mismatch]' });
       expect((error as Error).message).toContain(containerName);
-      expect((error as Error).message).toContain('adguard-mcp close -s sess');
+      expect((error as Error).message).toContain('adguard-agent close -s sess');
     }
     expect(runSessionContainer).not.toHaveBeenCalled();
     expect(forceRemoveContainer).not.toHaveBeenCalled();

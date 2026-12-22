@@ -11,7 +11,7 @@ is, see [About the QA stack](../explanation/qa-stack.md).
 - Docker CLI with a local Unix socket daemon. In a macOS sandbox VM the
   engine runs on the host and the runner bridges it into the VM; confirm
   with `docker info`.
-- The worker image `adguard-mcp-browser:latest`, built from the
+- The worker image `adguard-agent-browser:latest`, built from the
   repository root. Rebuild it after Dockerfile, worker, or version
   changes.
 - A host directory that the Docker engine can bind-mount. Use the QA
@@ -27,7 +27,7 @@ change under test:
 ```bash
 pnpm install
 pnpm build
-docker build -t adguard-mcp-browser:latest .
+docker build -t adguard-agent-browser:latest .
 ```
 
 `pnpm qa:mcp` starts the built CLI at `dist/cli.js`; it does not use
@@ -47,7 +47,7 @@ It binds port 8099 and prints the worker URL and fixture paths. Check it
 is answering:
 
 ```bash
-curl -s http://localhost:8099/index.html | grep 'AdGuard MCP QA Fixture'
+curl -s http://localhost:8099/index.html | grep 'AdGuard Agent QA Fixture'
 ```
 
 Inside a sandbox VM the script also starts a proxy container publishing
@@ -56,7 +56,7 @@ host port 8099; the worker reaches the fixture at
 remove the proxy. If a previous proxy was left behind, find it with:
 
 ```bash
-docker ps --filter label=adguard-mcp.qa-fixture-proxy=true
+docker ps --filter label=adguard-agent.qa-fixture-proxy=true
 ```
 
 ## QA workspace
@@ -97,13 +97,13 @@ pnpm qa:mcp -- --session qa-session-4 --persistent call adguard_status '{}'
 
 Options:
 
-| Option                 | Default                      | Purpose                                                                 |
-| ---------------------- | ---------------------------- | ----------------------------------------------------------------------- |
-| `--workspace <dir>`    | `qa/output/workspace`        | Host directory mounted at `/work`; must match across host and CLI calls |
-| `--session <name>`     | `qa`                         | Session name; use a distinct name per scenario                          |
-| `--persistent`         | temporary                    | Mount a persistent profile volume at `/data`                            |
-| `--image <ref>`        | `adguard-mcp-browser:latest` | Worker image reference                                                  |
-| `--add-host <host:ip>` | none                         | Repeatable Docker host mapping, e.g. `doubleclick.net:host-gateway`     |
+| Option                 | Default                        | Purpose                                                                 |
+| ---------------------- | ------------------------------ | ----------------------------------------------------------------------- |
+| `--workspace <dir>`    | `qa/output/workspace`          | Host directory mounted at `/work`; must match across host and CLI calls |
+| `--session <name>`     | `qa`                           | Session name; use a distinct name per scenario                          |
+| `--persistent`         | temporary                      | Mount a persistent profile volume at `/data`                            |
+| `--image <ref>`        | `adguard-agent-browser:latest` | Worker image reference                                                  |
+| `--add-host <host:ip>` | none                           | Repeatable Docker host mapping, e.g. `doubleclick.net:host-gateway`     |
 
 Each invocation starts one stdio MCP host process and exits when the call
 finishes. By design the host exit leaves the session container running,
@@ -128,7 +128,7 @@ arguments.
 
 ## CLI session commands
 
-The built CLI is available as `node dist/cli.js` (or `adguard-mcp` if
+The built CLI is available as `node dist/cli.js` (or `adguard-agent` if
 the package is linked globally). Run commands from the repository root:
 
 ```bash
@@ -150,9 +150,9 @@ the persistent profile volume after the session is closed.
 To inspect the containers directly:
 
 ```bash
-docker ps --filter label=adguard-mcp.managed=true \
+docker ps --filter label=adguard-agent.managed=true \
   --format '{{.ID}} {{.Names}} {{.Status}}'
-docker ps -q --filter label=adguard-mcp.session=qa-session-1
+docker ps -q --filter label=adguard-agent.session=qa-session-1
 ```
 
 Use `browser_close` from the MCP helper to flush the profile and stop the
@@ -180,7 +180,7 @@ Stop the fixture server terminal with Ctrl+C. Then remove any stale
 managed containers by session name if needed:
 
 ```bash
-docker ps -q --filter label=adguard-mcp.managed=true --filter label=adguard-mcp.session=<name> | xargs -r docker rm -f
+docker ps -q --filter label=adguard-agent.managed=true --filter label=adguard-agent.session=<name> | xargs -r docker rm -f
 ```
 
 Generated run reports live under `qa/output/<run-id>/`. The whole

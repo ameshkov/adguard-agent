@@ -108,7 +108,7 @@ describe('CLI session commands', () => {
       .split('\n')
       .map((line) => line.trim())
       .filter((line) => line.length > 0);
-    expect(scopedLines).toContain(session1 + '\trunning\tadguard-mcp-browser:latest\ttemporary');
+    expect(scopedLines).toContain(session1 + '\trunning\tadguard-agent-browser:latest\ttemporary');
     expect(scopedLines.some((line) => line.includes(session2))).toBe(false);
 
     const all = await runCliCommand({ args: ['list', '--all'], cwd: workspace1 });
@@ -118,8 +118,8 @@ describe('CLI session commands', () => {
       .split('\n')
       .map((line) => line.trim())
       .filter((line) => line.length > 0);
-    expect(allLines).toContain(session1 + '\trunning\tadguard-mcp-browser:latest\ttemporary');
-    expect(allLines).toContain(session2 + '\trunning\tadguard-mcp-browser:latest\tpersistent');
+    expect(allLines).toContain(session1 + '\trunning\tadguard-agent-browser:latest\ttemporary');
+    expect(allLines).toContain(session2 + '\trunning\tadguard-agent-browser:latest\tpersistent');
     const sessionNamesInOutput = allLines.map((line) => line.split('\t')[0] ?? '');
     expect(sessionNamesInOutput).toEqual([...sessionNamesInOutput].sort());
   }, 120_000);

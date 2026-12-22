@@ -1,7 +1,7 @@
 {
-  "name": "@adguard-mcp/qa",
+  "name": "@adguard-agent/qa",
   "version": "1.0.0",
-  "description": "Manual QA tooling for AdGuard MCP Server (Gherkin runner and linting)",
+  "description": "Manual QA tooling for AdGuard Agent (Gherkin runner and linting)",
   "private": true,
   "type": "module",
   "scripts": {

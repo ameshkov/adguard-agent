@@ -306,7 +306,7 @@ export async function connectWorkerClient(
         headers: { Authorization: 'Bearer ' + options.token },
       },
     });
-    const client = new Client({ name: 'adguard-mcp-host', version: PACKAGE_VERSION });
+    const client = new Client({ name: 'adguard-agent-host', version: PACKAGE_VERSION });
     try {
       await client.connect(transport, {
         timeout: WORKER_REQUEST_TIMEOUT_MS,

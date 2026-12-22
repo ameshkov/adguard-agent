@@ -1,19 +1,19 @@
 # CLI reference
 
-The npm package installs the `adguard-mcp` command. In a source checkout,
+The npm package installs the `adguard-agent` command. In a source checkout,
 use `node dist/cli.js` or link the package with `pnpm link --global`.
 
 ## Synopsis
 
 ```text
-adguard-mcp [options]
-adguard-mcp list [--all] [--workspace <dir>]
-adguard-mcp close [-s <name>] [--workspace <dir>]
-adguard-mcp close-all [--workspace <dir>]
-adguard-mcp delete-data [-s <name>] [--workspace <dir>]
+adguard-agent [options]
+adguard-agent list [--all] [--workspace <dir>]
+adguard-agent close [-s <name>] [--workspace <dir>]
+adguard-agent close-all [--workspace <dir>]
+adguard-agent delete-data [-s <name>] [--workspace <dir>]
 ```
 
-With no command, `adguard-mcp` starts the stdio MCP server for a browser
+With no command, `adguard-agent` starts the stdio MCP server for a browser
 session. In serve mode, stdout carries only MCP JSON-RPC messages and
 diagnostics go to stderr.
 
@@ -46,14 +46,14 @@ Long options that take a value accept both `--option value` and
 `--option=value`. Short options and `--add-host` accept a separated
 value only.
 
-| Option                   | Environment variable                 | Default                      | Applies to                |
-| ------------------------ | ------------------------------------ | ---------------------------- | ------------------------- |
-| `-s`, `--session <name>` | `ADGUARD_MCP_SESSION`                | `default`                    | serve, close, delete-data |
-| `--workspace <dir>`      | `ADGUARD_MCP_WORKSPACE`              | current directory            | all commands              |
-| `--persistent`           | `ADGUARD_MCP_PERSISTENT=1` or `true` | temporary                    | serve                     |
-| `--image <ref>`          | `ADGUARD_MCP_IMAGE`                  | `adguard-mcp-browser:latest` | serve                     |
-| `--add-host <host:ip>`   | none                                 | none; repeatable             | serve                     |
-| `--all`                  | none                                 | off                          | list                      |
+| Option                   | Environment variable                   | Default                        | Applies to                |
+| ------------------------ | -------------------------------------- | ------------------------------ | ------------------------- |
+| `-s`, `--session <name>` | `ADGUARD_AGENT_SESSION`                | `default`                      | serve, close, delete-data |
+| `--workspace <dir>`      | `ADGUARD_AGENT_WORKSPACE`              | current directory              | all commands              |
+| `--persistent`           | `ADGUARD_AGENT_PERSISTENT=1` or `true` | temporary                      | serve                     |
+| `--image <ref>`          | `ADGUARD_AGENT_IMAGE`                  | `adguard-agent-browser:latest` | serve                     |
+| `--add-host <host:ip>`   | none                                   | none; repeatable               | serve                     |
+| `--all`                  | none                                   | off                            | list                      |
 
 Explicit flags win over environment variables.
 

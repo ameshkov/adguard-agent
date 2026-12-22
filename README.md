@@ -1,11 +1,11 @@
-# AdGuard MCP Server
+# AdGuard Agent
 
 Stdio MCP server that gives AI coding clients Playwright browser tools and
 AdGuard Browser Extension controls in a Docker-hosted Chromium session.
 
 ## Description
 
-AdGuard MCP Server is for developers and QA engineers who need a real
+AdGuard Agent is for developers and QA engineers who need a real
 Chromium browser with the AdGuard Browser Extension inside an MCP client.
 It starts or reuses one Docker worker per workspace and session, exposes
 Playwright browser tools and fifteen `adguard_*` tools over stdio, and
@@ -32,7 +32,7 @@ Requires Node.js 26 and Docker CLI with a local Unix-socket daemon.
 Install the host CLI from npm:
 
 ```bash
-npm install -g adguard-mcp
+npm install -g adguard-agent
 ```
 
 The npm package contains the host CLI. Build the worker image from a
@@ -41,7 +41,7 @@ source checkout before you start a session:
 ```bash
 git clone https://github.com/ameshkov/adguard-agent.git
 cd adguard-agent
-docker build -t adguard-mcp-browser:latest .
+docker build -t adguard-agent-browser:latest .
 ```
 
 ## Quick Start
@@ -58,7 +58,7 @@ Add this server to your MCP client configuration:
 {
   "mcpServers": {
     "adguard": {
-      "command": "adguard-mcp",
+      "command": "adguard-agent",
       "args": ["--session", "default", "--workspace", "/tmp/adguard-workspace"]
     }
   }

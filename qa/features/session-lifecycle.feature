@@ -64,7 +64,7 @@ Scenario: A persistent session restores AdGuard state after close and restart
   When I run the QA MCP helper for persistent session "qa-session-4" with `browser_close` and `{}`
   Then no managed container exists for session "qa-session-4" within 30 seconds
   When I run CLI `delete-data -s qa-session-4` for the QA workspace
-  Then the CLI exits with code 0 and stdout reports `Removed data volume adguard-mcp-data-`
+  Then the CLI exits with code 0 and stdout reports `Removed data volume adguard-agent-data-`
 
 @TC-SESSION-5
 Scenario: CLI list scopes to the workspace and list --all includes other workspaces
@@ -74,11 +74,11 @@ Scenario: CLI list scopes to the workspace and list --all includes other workspa
   And I run the QA MCP helper in workspace `qa/output/workspace-other` for session "qa-session-5-other" with `adguard_status` and `{}`
   Then I run CLI `list` for the QA workspace
   And the CLI exits with code 0 with empty stderr
-  And the output contains a tab-separated row for `qa-session-5a` with state `running`, image `adguard-mcp-browser:latest`, and persistence `temporary`
-  And the output contains a tab-separated row for `qa-session-5b` with state `running`, image `adguard-mcp-browser:latest`, and persistence `persistent`
+  And the output contains a tab-separated row for `qa-session-5a` with state `running`, image `adguard-agent-browser:latest`, and persistence `temporary`
+  And the output contains a tab-separated row for `qa-session-5b` with state `running`, image `adguard-agent-browser:latest`, and persistence `persistent`
   And the output does not contain `qa-session-5-other`
   When I run CLI `list --all` for the QA workspace
-  Then the output contains a tab-separated row for `qa-session-5-other` with state `running`, image `adguard-mcp-browser:latest`, and persistence `temporary`
+  Then the output contains a tab-separated row for `qa-session-5-other` with state `running`, image `adguard-agent-browser:latest`, and persistence `temporary`
   And the session names in the output are sorted alphabetically
 
 @TC-SESSION-6
@@ -108,7 +108,7 @@ Scenario: delete-data refuses a running persistent session and removes the volum
   When I run CLI `close -s qa-session-7` for the QA workspace
   Then the CLI exits with code 0
   When I run CLI `delete-data -s qa-session-7` for the QA workspace
-  Then the CLI exits with code 0 and stdout reports `Removed data volume adguard-mcp-data-`
+  Then the CLI exits with code 0 and stdout reports `Removed data volume adguard-agent-data-`
   When I run CLI `delete-data -s qa-session-7` for the QA workspace again
   Then the CLI exits with code 0 and stdout reports `No data volume exists`
 
@@ -120,5 +120,5 @@ Scenario: A persistence mode mismatch is rejected without touching the running s
   And I record its container ID
   When I run the QA MCP helper for non-persistent session "qa-session-8" with `adguard_status` and `{}`
   Then the result is an error with text starting `[session_config_mismatch]`
-  And the text names `adguard-mcp close -s qa-session-8`
+  And the text names `adguard-agent close -s qa-session-8`
   And the running managed container ID for session "qa-session-8" is unchanged

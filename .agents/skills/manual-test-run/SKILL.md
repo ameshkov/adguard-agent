@@ -1,6 +1,6 @@
 ---
 name: manual-test-run
-description: Run a set of manual Gherkin QA tests for the AdGuard MCP server — build and start the Docker/fixture stack, execute the selected scenarios, verify each observable effect, and record pass/fail/skip verdicts with the manual test runner. Use when asked to run manual tests, execute a QA plan, run the recommended cases for a changeset, or produce a QA run report.
+description: Run a set of manual Gherkin QA tests for the AdGuard Agent — build and start the Docker/fixture stack, execute the selected scenarios, verify each observable effect, and record pass/fail/skip verdicts with the manual test runner. Use when asked to run manual tests, execute a QA plan, run the recommended cases for a changeset, or produce a QA run report.
 ---
 
 # Running Manual QA Tests
@@ -51,7 +51,7 @@ Wherever this skill shows a command, the QA docs name the exact
 invocation. The root package scripts are `pnpm qa:run`,
 `pnpm lint:gherkin`, `pnpm qa:fixtures`, and `pnpm qa:mcp` (the
 `qa/package.json` scripts are also available through
-`pnpm --filter @adguard-mcp/qa`).
+`pnpm --filter @adguard-agent/qa`).
 
 ## Step 0 — Preflight: the environment is up and current
 
@@ -59,11 +59,11 @@ The plans are worthless against a stale or unprepared environment.
 Check before executing anything:
 
 1. **Build the current host and worker.** Run `pnpm build` and
-   `docker build -t adguard-mcp-browser:latest .` from the repository
+   `docker build -t adguard-agent-browser:latest .` from the repository
    root. The MCP helper starts `dist/cli.js`; an image built before the
    change under test tells you nothing about current code.
 2. **Is Docker reachable?** Confirm `docker info` works and the worker
-   image exists (`docker image inspect adguard-mcp-browser:latest`).
+   image exists (`docker image inspect adguard-agent-browser:latest`).
    In a macOS sandbox VM the engine runs on the host; the runner bridges
    it, and `qa/scripts/mcp-call.ts` translates guest workspace mounts
    and bridges published worker ports automatically. Do not try to start
@@ -77,7 +77,7 @@ Check before executing anything:
    `qa/output/workspace-other` when a scenario needs another workspace.
 5. **Start clean.** Check that no managed container exists for the
    scenario session names you are about to use:
-   `docker ps -q --filter label=adguard-mcp.managed=true`.
+   `docker ps -q --filter label=adguard-agent.managed=true`.
 6. **Fail fast on broken tooling.** If the image, Docker endpoint, or
    fixture server cannot be prepared, fix the cause first — do not start
    executing scenarios against an old setup.
@@ -123,7 +123,7 @@ the exact commands):
   fail with `File access denied` / `outside allowed roots` or a blocked
   file URL.
 - **Container lifecycle** — inspect managed containers with
-  `docker ps --filter label=adguard-mcp.managed=true` and session
+  `docker ps --filter label=adguard-agent.managed=true` and session
   labels. Verify host exit leaves exactly one container, `browser_close`
   removes it, and a new helper starts a new container ID.
 - **CLI and persistence** — run `node dist/cli.js list`, `list --all`,
@@ -132,7 +132,7 @@ the exact commands):
   `--persistent` and the named data volume; temporary sessions start
   clean.
 - **Docker validation errors** — use helper options such as
-  `--image adguard-mcp-missing-image:qa-manual` or an environment such
+  `--image adguard-agent-missing-image:qa-manual` or an environment such
   as `DOCKER_HOST=tcp://127.0.0.1:2375` and verify the error prefix and
   that no container started.
 

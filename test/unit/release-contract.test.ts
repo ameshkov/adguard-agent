@@ -23,7 +23,7 @@ describe('release contract', () => {
   it('README is a landing page with description, features, installation, quick start, and documentation links', () => {
     const readme = readRepoFile('README.md');
     for (const heading of [
-      '# AdGuard MCP Server',
+      '# AdGuard Agent',
       '## Description',
       '## Features',
       '## Installation',
@@ -37,9 +37,9 @@ describe('release contract', () => {
       'Playwright browser tools',
       'fifteen',
       'adguard_*',
-      'npm install -g adguard-mcp',
-      'docker build -t adguard-mcp-browser:latest .',
-      '"command": "adguard-mcp"',
+      'npm install -g adguard-agent',
+      'docker build -t adguard-agent-browser:latest .',
+      '"command": "adguard-agent"',
       '/tmp/adguard-workspace',
       'adguard_status',
       'browser_close',
@@ -124,7 +124,7 @@ describe('release contract', () => {
       scripts: Record<string, string>;
     };
     expect(pkg.scripts['test:integration']).toBe(
-      'pnpm build && docker build -t adguard-mcp-browser:latest . && vitest run test/integration --config vitest.integration.config.ts',
+      'pnpm build && docker build -t adguard-agent-browser:latest . && vitest run test/integration --config vitest.integration.config.ts',
     );
     expect(pkg.scripts.check).toBe(
       'pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:unit',

@@ -177,12 +177,12 @@ describe('security and failure matrix', () => {
   it('missing worker image returns docker_unavailable naming the image and build instructions with no container started', async () => {
     const workspace = newWorkspace();
     const sessionName = newSessionName();
-    const imageRef = 'adguard-mcp-missing-image:' + randomUUID().slice(0, 8);
+    const imageRef = 'adguard-agent-missing-image:' + randomUUID().slice(0, 8);
     const host = await spawnHost({ workspace, sessionName, imageRef });
     const result = await host.callTool('adguard_status', {});
     const text = expectToolError(result, '[docker_unavailable]');
     expect(text).toContain(imageRef);
-    expect(text).toContain('AdGuard MCP source checkout');
+    expect(text).toContain('AdGuard Agent source checkout');
     expect(text).toContain('docker build -t ' + imageRef);
     expect(await listManagedContainers(sessionName)).toEqual([]);
     const lines = host.stdoutLines.filter((line) => line.length > 0);
@@ -212,14 +212,14 @@ describe('security and failure matrix', () => {
   it('image ID mismatch returns session_config_mismatch with a close action and leaves the container untouched', async () => {
     const workspace = newWorkspace();
     const sessionName = newSessionName();
-    const variantTag = 'adguard-mcp-variant:' + randomUUID().slice(0, 8);
+    const variantTag = 'adguard-agent-variant:' + randomUUID().slice(0, 8);
     imageTags.add(variantTag);
-    await createImageVariant('adguard-mcp-browser:latest', variantTag);
+    await createImageVariant('adguard-agent-browser:latest', variantTag);
     const containerName = containerNameFor(workspace, sessionName);
     const labels = buildContainerLabels({
       sessionName,
       workspace,
-      imageRef: 'adguard-mcp-browser:latest',
+      imageRef: 'adguard-agent-browser:latest',
       persistent: false,
       uid: uid(),
       gid: gid(),
@@ -233,7 +233,7 @@ describe('security and failure matrix', () => {
     const host = await spawnHost({ workspace, sessionName });
     const result = await host.callTool('adguard_status', {});
     const text = expectToolError(result, '[session_config_mismatch]');
-    expect(text).toContain('adguard-mcp close -s ' + sessionName);
+    expect(text).toContain('adguard-agent close -s ' + sessionName);
     const inspected = await inspectContainerByNameOrId(containerId);
     expect(inspected).not.toBeNull();
     expect(inspected!.id).toBe(containerId);
@@ -252,7 +252,7 @@ describe('security and failure matrix', () => {
     const protocolResult = await protocolHost.callTool('adguard_status', {});
     const protocolText = expectToolError(protocolResult, '[session_config_mismatch]');
     expect(protocolText).toMatch(/Worker protocol 99 does not match expected protocol 1/);
-    expect(protocolText).toContain('adguard-mcp close -s ' + protocolSession);
+    expect(protocolText).toContain('adguard-agent close -s ' + protocolSession);
     expect(protocolText).toMatch(/rebuild|update/);
     const protocolContainer = await inspectContainerByNameOrId(protocolWorker.containerId);
     expect(protocolContainer?.running).toBe(true);
@@ -268,7 +268,7 @@ describe('security and failure matrix', () => {
     const versionResult = await versionHost.callTool('adguard_status', {});
     const versionText = expectToolError(versionResult, '[session_config_mismatch]');
     expect(versionText).toMatch(/Worker version 9\.9\.9 does not match expected version 0\.1\.0/);
-    expect(versionText).toContain('adguard-mcp close -s ' + versionSession);
+    expect(versionText).toContain('adguard-agent close -s ' + versionSession);
     expect(versionText).toMatch(/rebuild|update/);
     const versionContainer = await inspectContainerByNameOrId(versionWorker.containerId);
     expect(versionContainer?.running).toBe(true);
@@ -289,7 +289,7 @@ describe('security and failure matrix', () => {
     const temporaryHost = await spawnHost({ workspace, sessionName: persistentSession });
     const persistentResult = await temporaryHost.callTool('adguard_status', {});
     const persistentText = expectToolError(persistentResult, '[session_config_mismatch]');
-    expect(persistentText).toContain('adguard-mcp close -s ' + persistentSession);
+    expect(persistentText).toContain('adguard-agent close -s ' + persistentSession);
     const persistentContainer = await inspectContainerByNameOrId(persistentWorker.containerId);
     expect(persistentContainer?.running).toBe(true);
 
@@ -308,7 +308,7 @@ describe('security and failure matrix', () => {
     const uidHost = await spawnHost({ workspace, sessionName: uidSession });
     const uidResult = await uidHost.callTool('adguard_status', {});
     const uidText = expectToolError(uidResult, '[session_config_mismatch]');
-    expect(uidText).toContain('adguard-mcp close -s ' + uidSession);
+    expect(uidText).toContain('adguard-agent close -s ' + uidSession);
     const uidContainer = await inspectContainerByNameOrId(uidWorker.containerId);
     expect(uidContainer?.running).toBe(true);
   }, 180_000);
@@ -347,7 +347,7 @@ describe('security and failure matrix', () => {
     expect(await listManagedContainers(missingCliSession)).toEqual([]);
 
     const stoppedDaemonSession = newSessionName();
-    const missingSocket = 'unix:///tmp/adguard-mcp-missing-' + randomUUID() + '.sock';
+    const missingSocket = 'unix:///tmp/adguard-agent-missing-' + randomUUID() + '.sock';
     const stoppedDaemonHost = await spawnHost({
       workspace,
       sessionName: stoppedDaemonSession,

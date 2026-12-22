@@ -27,14 +27,14 @@ Scenario: Hidden and unsupported tools are rejected
   Then the result is an error with `isError: true`
   When I navigate to `http://host.docker.internal:8099/index.html`
   And I call `browser_evaluate` with `{"function":"() => document.querySelector('#fixture-heading').textContent","format":"json"}`
-  Then the evaluation returns `AdGuard MCP QA Fixture`
+  Then the evaluation returns `AdGuard Agent QA Fixture`
 
 @TC-BROWSER-3
 Scenario: Navigation, evaluation, and screenshots use the workspace
   Given a fresh temporary session
   When I navigate to `http://host.docker.internal:8099/index.html`
   And I call `browser_evaluate` with `{"function":"() => document.querySelector('#fixture-heading').textContent","format":"json"}`
-  Then the evaluation returns `AdGuard MCP QA Fixture`
+  Then the evaluation returns `AdGuard Agent QA Fixture`
   When I call `browser_take_screenshot` with `{"filename":"qa-browser.png","type":"png"}`
   Then `qa-browser.png` exists in the QA workspace and is not empty
 

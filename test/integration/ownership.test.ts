@@ -214,7 +214,7 @@ describe('runtime ownership', () => {
     expect(metaStat.code, metaStat.stderr).toBe(0);
     expect(metaStat.stdout.trim()).toBe('12345:12346');
 
-    for (const directory of ['/tmp/adguard-mcp-home', '/tmp/adguard-mcp-cache']) {
+    for (const directory of ['/tmp/adguard-agent-home', '/tmp/adguard-agent-cache']) {
       const dirStat = await execContainer(raw.containerId, ['stat', '-c', '%u:%g:%a', directory]);
       expect(dirStat.code, dirStat.stderr).toBe(0);
       expect(dirStat.stdout.trim()).toBe('12345:12346:700');

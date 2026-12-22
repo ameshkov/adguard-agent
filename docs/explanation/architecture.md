@@ -1,6 +1,6 @@
 # About the architecture
 
-AdGuard MCP Server separates an MCP-facing host process from a worker
+AdGuard Agent separates an MCP-facing host process from a worker
 container that runs Chromium and the AdGuard Browser Extension. The
 separation keeps browser processes, extension files, and persistent
 profiles out of the host process. It also lets a host process exit

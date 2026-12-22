@@ -7,7 +7,7 @@ worker image, and the fixture server at `http://host.docker.internal:8099`.
 
 ## Scope
 
-The plans cover observable end-to-end behavior of the AdGuard MCP
+The plans cover observable end-to-end behavior of the AdGuard Agent
 server and its real worker container: the real Chromium browser, the
 real bundled AdGuard Browser Extension, the real Docker lifecycle and
 persistent profile volumes, the stdio MCP host boundary, and the CLI
@@ -65,8 +65,8 @@ This runs the ID check plus `gherkin-lint` over `qa/features/` using
 `qa/.gherkin-lintrc`. `pnpm check` also runs it through `pnpm lint`.
 
 The same scripts are available inside the QA workspace as
-`pnpm --filter @adguard-mcp/qa lint:gherkin` and
-`pnpm --filter @adguard-mcp/qa bdd:run`.
+`pnpm --filter @adguard-agent/qa lint:gherkin` and
+`pnpm --filter @adguard-agent/qa bdd:run`.
 
 ## Running
 

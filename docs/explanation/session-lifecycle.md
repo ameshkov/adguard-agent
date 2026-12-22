@@ -9,8 +9,8 @@ identifies, reuses, closes, and persists sessions.
 
 The host computes `workspace + "\0" + sessionName`, hashes it with
 SHA-256, and uses the first 12 hexadecimal characters for names. The
-container name is `adguard-mcp-<session-slug>-<hash>`. The persistent
-volume name is `adguard-mcp-data-<hash>`. The canonical container labels
+container name is `adguard-agent-<session-slug>-<hash>`. The persistent
+volume name is `adguard-agent-data-<hash>`. The canonical container labels
 include the managed flag, session name, workspace path, persistence
 mode, image reference, UID, and GID.
 

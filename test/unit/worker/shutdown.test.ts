@@ -378,8 +378,8 @@ describe('worker shutdown', () => {
     expect(address.port).toBeGreaterThan(0);
     expect(toolCore.listTools).not.toHaveBeenCalled();
     expect(toolCore.callTool).not.toHaveBeenCalled();
-    expect(process.env.HOME).toBe('/tmp/adguard-mcp-home');
-    expect(process.env.XDG_CACHE_HOME).toBe('/tmp/adguard-mcp-cache');
+    expect(process.env.HOME).toBe('/tmp/adguard-agent-home');
+    expect(process.env.XDG_CACHE_HOME).toBe('/tmp/adguard-agent-cache');
     expect(emitter.listenerCount('SIGTERM')).toBe(1);
     expect(emitter.listenerCount('SIGINT')).toBe(1);
     emitter.emit('SIGTERM');

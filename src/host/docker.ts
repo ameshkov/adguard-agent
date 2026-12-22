@@ -449,7 +449,7 @@ export function createDockerAdapter(deps: DockerAdapterDeps = {}): DockerAdapter
             '[docker_unavailable]',
             'Worker image ' +
               imageRef +
-              ' is missing. Build it from the AdGuard MCP source checkout with: docker build -t ' +
+              ' is missing. Build it from the AdGuard Agent source checkout with: docker build -t ' +
               imageRef +
               ' .',
           );
@@ -475,7 +475,7 @@ export function createDockerAdapter(deps: DockerAdapterDeps = {}): DockerAdapter
         args.push('--label', key + '=' + value);
       }
       args.push('--user', String(spec.uid) + ':' + String(spec.gid));
-      args.push('-e', 'HOME=/tmp/adguard-mcp-home');
+      args.push('-e', 'HOME=/tmp/adguard-agent-home');
       args.push('-p', '127.0.0.1::8765');
       args.push('-v', spec.workspace + ':/work');
       if (spec.persistent === true) {
@@ -516,9 +516,9 @@ export function createDockerAdapter(deps: DockerAdapterDeps = {}): DockerAdapter
       workspace?: string;
       all?: boolean;
     }): Promise<ContainerInfo[]> {
-      const args = ['ps', '--filter', 'label=adguard-mcp.managed=true'];
+      const args = ['ps', '--filter', 'label=adguard-agent.managed=true'];
       if (!options.all && options.workspace !== undefined) {
-        args.push('--filter', 'label=adguard-mcp.workspace=' + options.workspace);
+        args.push('--filter', 'label=adguard-agent.workspace=' + options.workspace);
       }
       args.push('--format', '{{.ID}}');
       let result: DockerCommandResult;

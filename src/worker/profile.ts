@@ -58,12 +58,12 @@ function parseProfileMetadata(raw: string): ProfileMetadata {
     parsed = JSON.parse(raw) as unknown;
   } catch {
     throw incompatible(
-      'Persistent profile metadata is corrupt and cannot be parsed. Run adguard-mcp delete-data to reset the profile.',
+      'Persistent profile metadata is corrupt and cannot be parsed. Run adguard-agent delete-data to reset the profile.',
     );
   }
   if (!isRecord(parsed)) {
     throw incompatible(
-      'Persistent profile metadata is corrupt: expected a JSON object. Run adguard-mcp delete-data to reset the profile.',
+      'Persistent profile metadata is corrupt: expected a JSON object. Run adguard-agent delete-data to reset the profile.',
     );
   }
   const valid =
@@ -84,7 +84,7 @@ function parseProfileMetadata(raw: string): ProfileMetadata {
     parsed.gid >= 0;
   if (!valid) {
     throw incompatible(
-      'Persistent profile metadata is corrupt or has an invalid shape. Run adguard-mcp delete-data to reset the profile.',
+      'Persistent profile metadata is corrupt or has an invalid shape. Run adguard-agent delete-data to reset the profile.',
     );
   }
   return {
@@ -114,7 +114,7 @@ export async function checkProfileCompatibility(options: {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
       throw incompatible(
-        'Persistent profile metadata is unreadable. Run adguard-mcp delete-data to reset the profile.',
+        'Persistent profile metadata is unreadable. Run adguard-agent delete-data to reset the profile.',
       );
     }
   }
@@ -126,13 +126,13 @@ export async function checkProfileCompatibility(options: {
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
         throw incompatible(
-          'Persistent profile directory is unreadable. Run adguard-mcp delete-data to reset the profile.',
+          'Persistent profile directory is unreadable. Run adguard-agent delete-data to reset the profile.',
         );
       }
     }
     if (entries.length > 0) {
       throw incompatible(
-        'Persistent profile metadata is missing but the profile directory is not empty. Run adguard-mcp delete-data to reset the profile.',
+        'Persistent profile metadata is missing but the profile directory is not empty. Run adguard-agent delete-data to reset the profile.',
       );
     }
     return;
@@ -153,7 +153,7 @@ export async function checkProfileCompatibility(options: {
         String(metadata.uid) +
         ', GID ' +
         String(metadata.gid) +
-        ') or run adguard-mcp delete-data.',
+        ') or run adguard-agent delete-data.',
     );
   }
   if (metadata.profileVersion === supportedVersion) {
@@ -165,7 +165,7 @@ export async function checkProfileCompatibility(options: {
         String(metadata.profileVersion) +
         ' is newer than supported version ' +
         String(supportedVersion) +
-        '. Run adguard-mcp delete-data to reset the profile or use a newer image that supports profile version ' +
+        '. Run adguard-agent delete-data to reset the profile or use a newer image that supports profile version ' +
         String(metadata.profileVersion) +
         '.',
     );
@@ -180,7 +180,7 @@ export async function checkProfileCompatibility(options: {
           String(currentVersion) +
           ' has no registered migration to version ' +
           String(currentVersion + 1) +
-          '. Run adguard-mcp delete-data to reset the profile.',
+          '. Run adguard-agent delete-data to reset the profile.',
       );
     }
     const nextVersion = currentVersion + 1;

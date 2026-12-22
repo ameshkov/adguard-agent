@@ -11,11 +11,11 @@ Background:
 @TC-VALIDATION-1
 Scenario: A missing worker image fails with docker_unavailable and build guidance
   Given no managed container exists for session "qa-validation-1"
-  When I run the QA MCP helper for session "qa-validation-1" with image `adguard-mcp-missing-image:qa-manual` and `adguard_status` with `{}`
+  When I run the QA MCP helper for session "qa-validation-1" with image `adguard-agent-missing-image:qa-manual` and `adguard_status` with `{}`
   Then the result is an error with `isError: true`
   And the text starts with `[docker_unavailable]`
-  And the text names `adguard-mcp-missing-image:qa-manual`
-  And the text contains `docker build -t adguard-mcp-missing-image:qa-manual .`
+  And the text names `adguard-agent-missing-image:qa-manual`
+  And the text contains `docker build -t adguard-agent-missing-image:qa-manual .`
   And no managed container was started for session "qa-validation-1"
 
 @TC-VALIDATION-2
@@ -31,7 +31,7 @@ Scenario: A remote Docker endpoint is rejected before any Docker work
 Scenario: Invalid CLI options and workspace paths fail with actionable messages
   Given no managed container exists for session "qa-validation-3"
   When I run CLI `--help`
-  Then the CLI exits with code 0 and stdout lists `adguard-mcp [options]`, `list`, `close`, `close-all`, and `delete-data`
+  Then the CLI exits with code 0 and stdout lists `adguard-agent [options]`, `list`, `close`, `close-all`, and `delete-data`
   When I run CLI with `--session` set to `bad/name`
   Then the CLI exits with a non-zero code and stderr contains `Invalid session name`
   When I run CLI `list --workspace qa/output/no-such-workspace`

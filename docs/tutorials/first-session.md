@@ -19,16 +19,16 @@ Run these commands from the repository root:
 ```bash
 pnpm install --frozen-lockfile
 pnpm build
-docker build -t adguard-mcp-browser:latest .
+docker build -t adguard-agent-browser:latest .
 pnpm link --global
 ```
 
 The first three commands install dependencies, compile the host CLI to
 `dist/`, and build the worker image. The last command makes the
-`adguard-mcp` command available. Verify it with:
+`adguard-agent` command available. Verify it with:
 
 ```bash
-adguard-mcp --help
+adguard-agent --help
 ```
 
 The command prints the CLI usage. If it fails, check the
@@ -53,7 +53,7 @@ Add this server to your MCP client configuration:
 {
   "mcpServers": {
     "adguard": {
-      "command": "adguard-mcp",
+      "command": "adguard-agent",
       "args": ["--session", "tutorial", "--workspace", "/absolute/path/to/adguard-workspace"]
     }
   }
@@ -81,7 +81,7 @@ If the call fails, the error text starts with a stable prefix such as
 `[docker_unavailable]` or `[worker_unhealthy]`. Use the
 [error reference](../reference/errors.md) to find the cause. A missing
 image error means that step 1 did not build
-`adguard-mcp-browser:latest`.
+`adguard-agent-browser:latest`.
 
 ## Step 5: Close the session
 
@@ -91,7 +91,7 @@ the browser profile and stops and removes the session container.
 Confirm that the session is gone:
 
 ```bash
-adguard-mcp list --workspace "$HOME/adguard-workspace"
+adguard-agent list --workspace "$HOME/adguard-workspace"
 ```
 
 The command prints no rows. The host process exit alone does not stop a

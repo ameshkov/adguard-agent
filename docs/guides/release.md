@@ -1,8 +1,39 @@
 # Release and publish
 
-The release workflow publishes the host CLI package to npm. The worker
-image is built from the source checkout and is not published by this
-workflow.
+The release workflow publishes the `adguard-agent` host CLI package to
+npm. The worker image is built from the source checkout and is not
+published by this workflow.
+
+## One-time setup: first publish and npm Trusted Publishing
+
+Publishing after the first release authenticates through npm Trusted
+Publishers (OIDC); there is no `NPM_TOKEN` secret to manage.
+
+1. Publish the first version manually from a source checkout:
+
+   ```bash
+   npm login
+   npm publish --access public
+   ```
+
+   The `prepublishOnly` script runs `pnpm check`, and `prepack` builds
+   `dist/`.
+
+2. Open the package access settings on npmjs.com:
+   `https://www.npmjs.com/package/adguard-agent/access`.
+3. Under **Trusted publishing**, choose GitHub Actions and configure:
+   - Organization or user: `ameshkov`
+   - Repository: `adguard-agent`
+   - Workflow filename: `publish.yml`
+   - Environment: leave empty
+   - Allowed actions: enable direct `npm publish` publishing
+4. Save. A new trusted publisher configuration must complete its first
+   publish within two days.
+5. Optionally restrict token publishing under **Publishing access** to
+   **Require two-factor authentication and disallow tokens**.
+
+The workflow uses Node.js 26, which includes npm 11.19.0 and meets the
+npm CLI requirement for Trusted Publishing.
 
 ## Prepare the release
 
@@ -29,20 +60,20 @@ git push origin v0.1.0
 
 The tag push starts `.github/workflows/publish.yml`. The workflow runs
 `pnpm install --frozen-lockfile`, `pnpm check`, and then
-`pnpm publish --no-git-checks` with `NODE_AUTH_TOKEN` from the
-`NPM_TOKEN` repository secret. The package uses npm provenance through
-the workflow `id-token: write` permission.
+`npm publish --provenance --access public`. npm authenticates through
+GitHub Actions OIDC and attaches provenance automatically.
 
 ## Publish manually
 
 Run the **Publish to npm** workflow from GitHub Actions with
 `workflow_dispatch`. It runs the same checks and publishes the current
-package version.
+package version through the same Trusted Publisher entry.
 
 ## Verify the package
 
 ```bash
-npm view adguard-mcp version
+npm view adguard-agent version
+npx -y adguard-agent@latest --help
 ```
 
 The published package contains the host CLI, `README.md`, `LICENSE`, and
@@ -50,5 +81,5 @@ The published package contains the host CLI, `README.md`, `LICENSE`, and
 build the worker image from a source checkout:
 
 ```bash
-docker build -t adguard-mcp-browser:latest .
+docker build -t adguard-agent-browser:latest .
 ```

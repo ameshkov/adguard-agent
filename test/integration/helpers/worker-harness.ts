@@ -14,7 +14,7 @@ import { readContainerHostPort, readContainerToken, removeContainer } from './do
 import { bridgePublishedPort, createDockerBridgeEnv } from './mcp-host.js';
 
 const execFileAsync = promisify(execFile);
-const HARNESS_IMAGE = 'adguard-mcp-browser:latest';
+const HARNESS_IMAGE = 'adguard-agent-browser:latest';
 const FRONT_PORT = 8765;
 const INTERNAL_PORT = 8766;
 
@@ -106,7 +106,7 @@ async function startHarnessContainer(
     args.push('--label', key + '=' + value);
   }
   args.push('--user', String(uid) + ':' + String(gid));
-  args.push('-e', 'HOME=/tmp/adguard-mcp-home');
+  args.push('-e', 'HOME=/tmp/adguard-agent-home');
   args.push('-p', '127.0.0.1::' + String(FRONT_PORT));
   args.push('-v', workspace + ':/work');
   for (const hostEntry of options.addHosts ?? []) {
@@ -255,7 +255,7 @@ await new Promise((resolve, reject) => {
   workerServer.once('error', onError);
   workerServer.listen(INTERNAL_PORT, '127.0.0.1', () => {
     workerServer.off('error', onError);
-    logs.log('AdGuard MCP worker listening on 127.0.0.1:' + String(INTERNAL_PORT));
+    logs.log('AdGuard Agent worker listening on 127.0.0.1:' + String(INTERNAL_PORT));
     resolve();
   });
 });
@@ -1481,7 +1481,7 @@ export async function startRawWorkerContainer(options: {
     args.push('--label', key + '=' + value);
   }
   args.push('--user', String(runtimeUid) + ':' + String(runtimeGid));
-  args.push('-e', 'HOME=/tmp/adguard-mcp-home');
+  args.push('-e', 'HOME=/tmp/adguard-agent-home');
   args.push('-p', '127.0.0.1::' + String(FRONT_PORT));
   args.push('-v', workspace + ':/work');
   if (options.persistent) {

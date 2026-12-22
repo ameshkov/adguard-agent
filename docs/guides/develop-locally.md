@@ -18,7 +18,7 @@ From the repository root:
 ```bash
 pnpm install --frozen-lockfile
 pnpm build
-docker build -t adguard-mcp-browser:latest .
+docker build -t adguard-agent-browser:latest .
 ```
 
 The host CLI is built at `dist/cli.js`. Rebuild after every source
@@ -58,7 +58,7 @@ Or link it globally:
 
 ```bash
 pnpm link --global
-adguard-mcp --help
+adguard-agent --help
 ```
 
 The complete command reference is in the [CLI reference](../reference/cli.md).
@@ -97,7 +97,7 @@ the runner, test IDs, and report files.
 ## Troubleshooting
 
 - `[docker_unavailable]`: confirm `docker info` works and
-  `docker build -t adguard-mcp-browser:latest .` succeeded.
+  `docker build -t adguard-agent-browser:latest .` succeeded.
 - Empty or missing browser tools: check that the worker image and the
   host build came from the current source tree.
 - Remote Docker endpoint rejected: the host supports only a local Unix

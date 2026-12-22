@@ -91,13 +91,13 @@ describe('host docker adapter', () => {
     const imageId = 'sha256:' + 'b'.repeat(64);
     const runner = new FakeRunner(async () => ({ stdout: '  ' + imageId + '\n', stderr: '' }));
     const adapter = createDockerAdapter({ runner, env: {} });
-    await expect(adapter.resolveImageId('adguard-mcp-browser:latest')).resolves.toBe(imageId);
+    await expect(adapter.resolveImageId('adguard-agent-browser:latest')).resolves.toBe(imageId);
     expect(runner.calls[0]!.args).toEqual([
       'image',
       'inspect',
       '--format',
       '{{.Id}}',
-      'adguard-mcp-browser:latest',
+      'adguard-agent-browser:latest',
     ]);
     expect(runner.calls[0]!.options?.timeoutMs).toBe(10_000);
 
@@ -105,20 +105,20 @@ describe('host docker adapter', () => {
       throw new DockerCommandError('No such image', {
         exitCode: 1,
         stdout: '',
-        stderr: 'Error response from daemon: No such image: adguard-mcp-browser:latest',
+        stderr: 'Error response from daemon: No such image: adguard-agent-browser:latest',
       });
     });
     const missingAdapter = createDockerAdapter({ runner: missingRunner, env: {} });
     try {
-      await missingAdapter.resolveImageId('adguard-mcp-browser:latest');
+      await missingAdapter.resolveImageId('adguard-agent-browser:latest');
       throw new Error('expected failure');
     } catch (error) {
       expect(error).toMatchObject({ prefix: '[docker_unavailable]' });
-      expect((error as Error).message).toContain('adguard-mcp-browser:latest');
-      expect((error as Error).message).toMatch(/build.*AdGuard MCP source checkout/i);
+      expect((error as Error).message).toContain('adguard-agent-browser:latest');
+      expect((error as Error).message).toMatch(/build.*AdGuard Agent source checkout/i);
     }
 
-    const digest = 'adguard-mcp-browser@sha256:' + 'c'.repeat(64);
+    const digest = 'adguard-agent-browser@sha256:' + 'c'.repeat(64);
     const digestRunner = new FakeRunner(async () => {
       throw new DockerCommandError('No such image', {
         exitCode: 1,
@@ -149,7 +149,7 @@ describe('host docker adapter', () => {
     });
     const id = await adapter.runSessionContainer(
       {
-        containerName: 'adguard-mcp-sess-0123456789ab',
+        containerName: 'adguard-agent-sess-0123456789ab',
         workspace: '/abs/work',
         imageRef: 'img:tag',
         labels,
@@ -165,25 +165,25 @@ describe('host docker adapter', () => {
       '--rm',
       '-d',
       '--name',
-      'adguard-mcp-sess-0123456789ab',
+      'adguard-agent-sess-0123456789ab',
       '--label',
-      'adguard-mcp.managed=true',
+      'adguard-agent.managed=true',
       '--label',
-      'adguard-mcp.session=sess',
+      'adguard-agent.session=sess',
       '--label',
-      'adguard-mcp.workspace=/abs/work',
+      'adguard-agent.workspace=/abs/work',
       '--label',
-      'adguard-mcp.persistent=false',
+      'adguard-agent.persistent=false',
       '--label',
-      'adguard-mcp.image=img:tag',
+      'adguard-agent.image=img:tag',
       '--label',
-      'adguard-mcp.uid=501',
+      'adguard-agent.uid=501',
       '--label',
-      'adguard-mcp.gid=20',
+      'adguard-agent.gid=20',
       '--user',
       '501:20',
       '-e',
-      'HOME=/tmp/adguard-mcp-home',
+      'HOME=/tmp/adguard-agent-home',
       '-p',
       '127.0.0.1::8765',
       '-v',
@@ -201,7 +201,7 @@ describe('host docker adapter', () => {
 
     await adapter.runSessionContainer(
       {
-        containerName: 'adguard-mcp-sess-0123456789ab',
+        containerName: 'adguard-agent-sess-0123456789ab',
         workspace: '/abs/work',
         imageRef: 'img:tag',
         labels,
@@ -266,7 +266,7 @@ describe('host docker adapter', () => {
     try {
       await adapter.runSessionContainer(
         {
-          containerName: 'adguard-mcp-sess-0123456789ab',
+          containerName: 'adguard-agent-sess-0123456789ab',
           workspace: '/abs/work',
           imageRef: 'img:tag',
           labels,
@@ -307,7 +307,7 @@ describe('host docker adapter', () => {
         Name: '/existing',
         Image: 'sha256:' + 'd'.repeat(64),
         State: { Running: true },
-        Config: { Labels: { 'adguard-mcp.managed': 'true' }, Env: ['ADGUARD_WORKER_TOKEN=tok'] },
+        Config: { Labels: { 'adguard-agent.managed': 'true' }, Env: ['ADGUARD_WORKER_TOKEN=tok'] },
         NetworkSettings: { Ports: { '8765/tcp': [{ HostPort: '40000' }] } },
       },
     ];
@@ -322,7 +322,7 @@ describe('host docker adapter', () => {
       name: 'existing',
       imageId: 'sha256:' + 'd'.repeat(64),
       running: true,
-      labels: { 'adguard-mcp.managed': 'true' },
+      labels: { 'adguard-agent.managed': 'true' },
       hostPort: 40000,
       token: 'tok',
     });
@@ -341,14 +341,14 @@ describe('host docker adapter', () => {
     });
     await adapter.runSessionContainer(
       {
-        containerName: 'adguard-mcp-sess-0123456789ab',
+        containerName: 'adguard-agent-sess-0123456789ab',
         workspace: '/abs/work',
         imageRef: 'img:tag',
         labels,
         uid: 501,
         gid: 20,
         persistent: true,
-        volumeName: 'adguard-mcp-data-0123456789ab',
+        volumeName: 'adguard-agent-data-0123456789ab',
         addHosts: ['host.docker.internal:host-gateway'],
       },
       'secret-token',
@@ -359,31 +359,31 @@ describe('host docker adapter', () => {
       '--rm',
       '-d',
       '--name',
-      'adguard-mcp-sess-0123456789ab',
+      'adguard-agent-sess-0123456789ab',
       '--label',
-      'adguard-mcp.managed=true',
+      'adguard-agent.managed=true',
       '--label',
-      'adguard-mcp.session=sess',
+      'adguard-agent.session=sess',
       '--label',
-      'adguard-mcp.workspace=/abs/work',
+      'adguard-agent.workspace=/abs/work',
       '--label',
-      'adguard-mcp.persistent=true',
+      'adguard-agent.persistent=true',
       '--label',
-      'adguard-mcp.image=img:tag',
+      'adguard-agent.image=img:tag',
       '--label',
-      'adguard-mcp.uid=501',
+      'adguard-agent.uid=501',
       '--label',
-      'adguard-mcp.gid=20',
+      'adguard-agent.gid=20',
       '--user',
       '501:20',
       '-e',
-      'HOME=/tmp/adguard-mcp-home',
+      'HOME=/tmp/adguard-agent-home',
       '-p',
       '127.0.0.1::8765',
       '-v',
       '/abs/work:/work',
       '-v',
-      'adguard-mcp-data-0123456789ab:/data',
+      'adguard-agent-data-0123456789ab:/data',
       '-e',
       'ADGUARD_PROFILE_DIR=/data/profile',
       '--add-host',
@@ -400,7 +400,7 @@ describe('host docker adapter', () => {
         exitCode: 125,
         stdout: '',
         stderr:
-          'Error response from daemon: Conflict. The container name "/adguard-mcp-sess-0123456789ab" is already in use by container "abc". You have to remove (or rename) that container to be able to reuse that name.',
+          'Error response from daemon: Conflict. The container name "/adguard-agent-sess-0123456789ab" is already in use by container "abc". You have to remove (or rename) that container to be able to reuse that name.',
       });
     });
     const adapter = createDockerAdapter({ runner, env: {} });
@@ -414,7 +414,7 @@ describe('host docker adapter', () => {
     try {
       await adapter.runSessionContainer(
         {
-          containerName: 'adguard-mcp-sess-0123456789ab',
+          containerName: 'adguard-agent-sess-0123456789ab',
           workspace: '/abs/work',
           imageRef: 'img:tag',
           labels,
@@ -427,7 +427,7 @@ describe('host docker adapter', () => {
     } catch (error) {
       expect(error).toBeInstanceOf(DockerNameConflictError);
       expect((error as DockerNameConflictError).containerName).toBe(
-        'adguard-mcp-sess-0123456789ab',
+        'adguard-agent-sess-0123456789ab',
       );
     }
   });
@@ -441,7 +441,7 @@ describe('host docker adapter', () => {
           Name: '/' + name,
           Image: imageId,
           State: { Running: true },
-          Config: { Labels: { 'adguard-mcp.managed': 'true' }, Env: [] },
+          Config: { Labels: { 'adguard-agent.managed': 'true' }, Env: [] },
           NetworkSettings: { Ports: {} },
         },
       ]);
@@ -450,25 +450,25 @@ describe('host docker adapter', () => {
         return { stdout: 'id-1\nid-2\n', stderr: '' };
       }
       if (args[1] === 'id-1') {
-        return { stdout: makeInspect('id-1', 'adguard-mcp-a-111111111111'), stderr: '' };
+        return { stdout: makeInspect('id-1', 'adguard-agent-a-111111111111'), stderr: '' };
       }
       if (args[1] === 'id-2') {
-        return { stdout: makeInspect('id-2', 'adguard-mcp-b-222222222222'), stderr: '' };
+        return { stdout: makeInspect('id-2', 'adguard-agent-b-222222222222'), stderr: '' };
       }
       throw new Error('unexpected docker args ' + args.join(' '));
     });
     const adapter = createDockerAdapter({ runner, env: {} });
     const scoped = await adapter.listManagedContainers({ workspace: '/abs/work' });
     expect(scoped.map((container) => ({ id: container.id, name: container.name }))).toEqual([
-      { id: 'id-1', name: 'adguard-mcp-a-111111111111' },
-      { id: 'id-2', name: 'adguard-mcp-b-222222222222' },
+      { id: 'id-1', name: 'adguard-agent-a-111111111111' },
+      { id: 'id-2', name: 'adguard-agent-b-222222222222' },
     ]);
     expect(runner.calls[0]!.args).toEqual([
       'ps',
       '--filter',
-      'label=adguard-mcp.managed=true',
+      'label=adguard-agent.managed=true',
       '--filter',
-      'label=adguard-mcp.workspace=/abs/work',
+      'label=adguard-agent.workspace=/abs/work',
       '--format',
       '{{.ID}}',
     ]);
@@ -482,7 +482,7 @@ describe('host docker adapter', () => {
     expect(runner.calls[0]!.args).toEqual([
       'ps',
       '--filter',
-      'label=adguard-mcp.managed=true',
+      'label=adguard-agent.managed=true',
       '--format',
       '{{.ID}}',
     ]);

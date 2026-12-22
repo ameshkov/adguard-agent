@@ -24,7 +24,7 @@ import { createWorkerHttpServer } from '../../../src/worker/main.js';
 const config: ServeConfig = {
   sessionName: 'sess',
   workspace: '/abs/workspace',
-  imageRef: 'adguard-mcp-browser:latest',
+  imageRef: 'adguard-agent-browser:latest',
   addHosts: [],
   persistent: false,
   uid: 501,
@@ -73,17 +73,17 @@ function inertDockerMethods() {
 function makeInspectInfo(overrides: Partial<ContainerInfo> = {}): ContainerInfo {
   return {
     id: 'container-id',
-    name: 'adguard-mcp-sess-0123456789ab',
+    name: 'adguard-agent-sess-0123456789ab',
     imageId: 'sha256:' + 'a'.repeat(64),
     running: true,
     labels: {
-      'adguard-mcp.managed': 'true',
-      'adguard-mcp.session': 'sess',
-      'adguard-mcp.workspace': '/abs/workspace',
-      'adguard-mcp.persistent': 'false',
-      'adguard-mcp.image': 'adguard-mcp-browser:latest',
-      'adguard-mcp.uid': '501',
-      'adguard-mcp.gid': '20',
+      'adguard-agent.managed': 'true',
+      'adguard-agent.session': 'sess',
+      'adguard-agent.workspace': '/abs/workspace',
+      'adguard-agent.persistent': 'false',
+      'adguard-agent.image': 'adguard-agent-browser:latest',
+      'adguard-agent.uid': '501',
+      'adguard-agent.gid': '20',
     },
     ...overrides,
   };
@@ -139,7 +139,7 @@ function makeSession(workerOverrides?: Parameters<typeof makeWorker>[0]): {
 } {
   const worker = makeWorker(workerOverrides);
   const session: AttachedSession = {
-    containerName: 'adguard-mcp-sess-0123456789ab',
+    containerName: 'adguard-agent-sess-0123456789ab',
     containerId: 'container-id',
     imageId: 'sha256:' + 'a'.repeat(64),
     hostPort: 45678,
@@ -251,7 +251,7 @@ describe('host server runtime', () => {
 
   it('callTool maps missing image, stopped Docker, and remote endpoint failures to [docker_unavailable] tool results with isError true', async () => {
     const messages = [
-      'Worker image adguard-mcp-browser:latest is missing. Build it from the AdGuard MCP source checkout.',
+      'Worker image adguard-agent-browser:latest is missing. Build it from the AdGuard Agent source checkout.',
       'Cannot connect to the Docker daemon. Start Docker and try again.',
       'Unsupported Docker endpoint "tcp://127.0.0.1:2375": local Unix socket only.',
     ];
@@ -529,7 +529,7 @@ describe('host server runtime', () => {
       callTool: async () => ({ content: [{ type: 'text', text: 'closed second' }] }),
     });
     second.session.containerId = 'second-container-id';
-    second.session.containerName = 'adguard-mcp-sess-222222222222';
+    second.session.containerName = 'adguard-agent-sess-222222222222';
     const attachSession = vi
       .fn()
       .mockResolvedValueOnce(first.session)
@@ -1010,7 +1010,7 @@ describe('host server runtime', () => {
     const port = (workerServer.address() as AddressInfo).port;
     const client = await connectWorkerClient({ hostPort: port, token });
     const session: AttachedSession = {
-      containerName: 'adguard-mcp-sess-0123456789ab',
+      containerName: 'adguard-agent-sess-0123456789ab',
       containerId: 'container-id',
       imageId: 'sha256:' + 'a'.repeat(64),
       hostPort: port,
@@ -1564,7 +1564,7 @@ describe('host server runtime', () => {
     const port = (workerServer.address() as AddressInfo).port;
     const client = await connectWorkerClient({ hostPort: port, token });
     const session: AttachedSession = {
-      containerName: 'adguard-mcp-sess-0123456789ab',
+      containerName: 'adguard-agent-sess-0123456789ab',
       containerId: 'container-id',
       imageId: 'sha256:' + 'a'.repeat(64),
       hostPort: port,

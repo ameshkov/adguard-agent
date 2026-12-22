@@ -83,7 +83,7 @@ function startContainerFixtureProxy(listenPort: number): string | undefined {
   if (!vmIp) {
     return undefined;
   }
-  const name = 'adguard-mcp-qa-fixture-proxy-' + randomUUID().slice(0, 8);
+  const name = 'adguard-agent-qa-fixture-proxy-' + randomUUID().slice(0, 8);
   const output = execFileSync(
     'docker',
     [
@@ -93,14 +93,14 @@ function startContainerFixtureProxy(listenPort: number): string | undefined {
       '--name',
       name,
       '--label',
-      'adguard-mcp.qa-fixture-proxy=true',
+      'adguard-agent.qa-fixture-proxy=true',
       '-p',
       String(listenPort) + ':8765',
       '-e',
       'TARGET_HOST=' + vmIp,
       '-e',
       'TARGET_PORT=' + String(listenPort),
-      'adguard-mcp-browser:latest',
+      'adguard-agent-browser:latest',
       'node',
       '-e',
       PROXY_SCRIPT,
@@ -171,7 +171,7 @@ try {
 }
 
 const hostBaseUrl = 'http://host.docker.internal:' + String(port);
-console.log('AdGuard MCP QA fixture server is serving ' + fixturesDir);
+console.log('AdGuard Agent QA fixture server is serving ' + fixturesDir);
 console.log('  Worker URL: ' + hostBaseUrl);
 console.log('  Local URL:  http://localhost:' + String(port));
 if (proxyContainerId) {

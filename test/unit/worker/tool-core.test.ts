@@ -426,8 +426,8 @@ describe('worker tool core', () => {
       expect(server.listening).toBe(true);
       const address = server.address();
       expect(address).toMatchObject({ address: '0.0.0.0', port: 8765 });
-      expect(process.env.HOME).toBe('/tmp/adguard-mcp-home');
-      expect(process.env.XDG_CACHE_HOME).toBe('/tmp/adguard-mcp-cache');
+      expect(process.env.HOME).toBe('/tmp/adguard-agent-home');
+      expect(process.env.XDG_CACHE_HOME).toBe('/tmp/adguard-agent-cache');
       expect(fakeCore.listTools).not.toHaveBeenCalled();
       expect(fakeCore.callTool).not.toHaveBeenCalled();
     } finally {
@@ -438,7 +438,7 @@ describe('worker tool core', () => {
   });
 
   it('startWorkerRuntime records listening, launch, and startup failure lines in the default worker log buffer without tokens or tool arguments', async () => {
-    const profileDir = mkdtempSync(path.join(tmpdir(), 'adguard-mcp-worker-logs-'));
+    const profileDir = mkdtempSync(path.join(tmpdir(), 'adguard-agent-worker-logs-'));
     const token = 'secret-worker-log-token';
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     const launchSpy = vi
@@ -455,13 +455,13 @@ describe('worker tool core', () => {
       const text = resultText(result);
       expect(text.startsWith('[worker_unhealthy]')).toBe(true);
       expect(text).toContain('Worker logs:');
-      expect(text).toMatch(/AdGuard MCP worker listening on 0\.0\.0\.0:\d+/);
+      expect(text).toMatch(/AdGuard Agent worker listening on 0\.0\.0\.0:\d+/);
       expect(text).toMatch(/launching Chromium/i);
       expect(text).toMatch(/browser startup failed: launch boom/i);
       expect(text).not.toContain(token);
       expect(text).not.toContain(argumentUrl);
       const recorded = stderrSpy.mock.calls.map((call) => String(call[0])).join('');
-      expect(recorded).toMatch(/AdGuard MCP worker listening on 0\.0\.0\.0:\d+/);
+      expect(recorded).toMatch(/AdGuard Agent worker listening on 0\.0\.0\.0:\d+/);
       expect(recorded).toMatch(/browser startup failed: launch boom/i);
     } finally {
       launchSpy.mockRestore();
@@ -1265,7 +1265,7 @@ describe('worker tool core', () => {
     const browser = makeBrowserManager({
       ensureReady: async () => {
         throw new ProfileIncompatibleError(
-          'Persistent profile version 2 is newer than supported version 1. Run adguard-mcp delete-data or use a newer image.',
+          'Persistent profile version 2 is newer than supported version 1. Run adguard-agent delete-data or use a newer image.',
         );
       },
     });

@@ -20,7 +20,7 @@ export function containerNameFor(workspacePath: string, sessionName: string): st
     .update(buildSessionKey(workspacePath, sessionName))
     .digest('hex')
     .slice(0, 12);
-  return 'adguard-mcp-' + slugForSession(sessionName) + '-' + hash;
+  return 'adguard-agent-' + slugForSession(sessionName) + '-' + hash;
 }
 
 export function volumeNameFor(workspacePath: string, sessionName: string): string {
@@ -28,7 +28,7 @@ export function volumeNameFor(workspacePath: string, sessionName: string): strin
     .update(buildSessionKey(workspacePath, sessionName))
     .digest('hex')
     .slice(0, 12);
-  return 'adguard-mcp-data-' + hash;
+  return 'adguard-agent-data-' + hash;
 }
 
 export function buildContainerLabels(input: {
@@ -40,13 +40,13 @@ export function buildContainerLabels(input: {
   gid: number;
 }): Record<string, string> {
   return {
-    'adguard-mcp.managed': 'true',
-    'adguard-mcp.session': input.sessionName,
-    'adguard-mcp.workspace': input.workspace,
-    'adguard-mcp.persistent': input.persistent === true ? 'true' : 'false',
-    'adguard-mcp.image': input.imageRef,
-    'adguard-mcp.uid': String(input.uid),
-    'adguard-mcp.gid': String(input.gid),
+    'adguard-agent.managed': 'true',
+    'adguard-agent.session': input.sessionName,
+    'adguard-agent.workspace': input.workspace,
+    'adguard-agent.persistent': input.persistent === true ? 'true' : 'false',
+    'adguard-agent.image': input.imageRef,
+    'adguard-agent.uid': String(input.uid),
+    'adguard-agent.gid': String(input.gid),
   };
 }
 
@@ -125,9 +125,9 @@ export function assertManagedSessionLabels(
   const label = (key: string): string | undefined => container.labels[key];
   if (
     container.name !== expected.containerName ||
-    label('adguard-mcp.managed') !== 'true' ||
-    label('adguard-mcp.session') !== expected.sessionName ||
-    label('adguard-mcp.workspace') !== expected.workspace
+    label('adguard-agent.managed') !== 'true' ||
+    label('adguard-agent.session') !== expected.sessionName ||
+    label('adguard-agent.workspace') !== expected.workspace
   ) {
     throw new ToolFailureError(
       '[conflict]',

@@ -53,7 +53,7 @@ function requireEndpoint(
       '[session_config_mismatch]',
       'Session container ' +
         containerName +
-        ' is missing worker connection metadata. Run adguard-mcp close -s ' +
+        ' is missing worker connection metadata. Run adguard-agent close -s ' +
         sessionName +
         ' and start the session again.',
     );
@@ -85,7 +85,7 @@ function configMismatchError(
       containerName +
       ' ' +
       detail +
-      ' Run adguard-mcp close -s ' +
+      ' Run adguard-agent close -s ' +
       sessionName +
       ' and start the session again.',
   );
@@ -102,10 +102,10 @@ function validateStableContainerIdentity(
     containerName: containerNameFor(config.workspace, config.sessionName),
   });
   const configurationLabels = [
-    'adguard-mcp.persistent',
-    'adguard-mcp.image',
-    'adguard-mcp.uid',
-    'adguard-mcp.gid',
+    'adguard-agent.persistent',
+    'adguard-agent.image',
+    'adguard-agent.uid',
+    'adguard-agent.gid',
   ];
   const labelMismatch = configurationLabels.some(
     (key) => container.labels[key] !== expected.labels[key],
@@ -168,7 +168,7 @@ export async function attachSession(options: AttachSessionOptions): Promise<Atta
           containerName +
           ' is still closing after ' +
           String(closingWaitMs) +
-          ' ms. Wait for it to stop or run adguard-mcp close -s ' +
+          ' ms. Wait for it to stop or run adguard-agent close -s ' +
           config.sessionName +
           ' to force cleanup.',
       );
@@ -224,10 +224,10 @@ export async function attachSession(options: AttachSessionOptions): Promise<Atta
             error instanceof ToolFailureError &&
             error.prefix === '[session_config_mismatch]'
           ) {
-            const message = error.message.includes('adguard-mcp close -s')
+            const message = error.message.includes('adguard-agent close -s')
               ? error.message
               : error.message +
-                ' Run adguard-mcp close -s ' +
+                ' Run adguard-agent close -s ' +
                 config.sessionName +
                 ' and start the session again.';
             throw new ToolFailureError(error.prefix, message);

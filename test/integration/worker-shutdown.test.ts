@@ -209,8 +209,8 @@ describe('worker shutdown', () => {
       idleReaperIntervalMs: 60_000,
     });
     const dirs = await lifecycle.runtimeDirs();
-    expect(dirs.home).toBe('/tmp/adguard-mcp-home');
-    expect(dirs.cache).toBe('/tmp/adguard-mcp-cache');
+    expect(dirs.home).toBe('/tmp/adguard-agent-home');
+    expect(dirs.cache).toBe('/tmp/adguard-agent-cache');
     expect(dirs.homeMode).toBe(0o700);
     expect(dirs.cacheMode).toBe(0o700);
     await removeContainer(lifecycle.containerId);
