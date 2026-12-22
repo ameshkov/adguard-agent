@@ -19,13 +19,13 @@ The only artifacts this workflow relies on:
 - `qa/scripts/fixture-server.ts` — the deterministic fixture server
 - `qa/package.json` — exposes the `bdd:run`, `lint:gherkin`, and
   `mcp` scripts
-- `docs/qa/` — instructions: the test stack and how to start it
+- `docs/` — instructions: the test stack and how to start it
   (`guides/running-the-stack.md`), the runner commands
   (`guides/gherkin-runs.md`), and fixtures (`reference/fixtures.md`)
 
 Everything else — what the QA environment is, how it is started, what
 inputs the plans assume, how to inspect results — is project specific
-and documented in `docs/qa/`. Do not assume this is a server, a
+and documented in `docs/`. Do not assume this is a server, a
 specific runtime, or the host package manager.
 
 ## When this applies
@@ -38,12 +38,12 @@ specific runtime, or the host package manager.
 
 ## Source of truth: the QA docs
 
-**Read the QA docs first — start at `docs/qa/` (listed under "QA
+**Read the QA docs first — start at `docs/` (listed under "QA
 Stack" in the root `README.md`).**
-`docs/qa/explanation/qa-stack.md` describes what the QA stack is;
-`docs/qa/guides/running-the-stack.md` builds and starts it; the runner
-and lint commands are in `docs/qa/guides/gherkin-runs.md`; fixture
-paths are in `docs/qa/reference/fixtures.md`. Anything in this skill
+`docs/explanation/qa-stack.md` describes what the QA stack is;
+`docs/guides/running-the-stack.md` builds and starts it; the runner
+and lint commands are in `docs/guides/gherkin-runs.md`; fixture
+paths are in `docs/reference/fixtures.md`. Anything in this skill
 that conflicts with the QA docs loses — the QA docs are updated with the
 stack; this skill only describes the run workflow.
 
@@ -232,10 +232,10 @@ containers, and scratch directories.
 
 ## Reference files
 
-- `docs/qa/` — the QA docs (overview, guides, reference)
-- `docs/qa/guides/gherkin-runs.md` — the runner and lint commands
-- `docs/qa/guides/running-the-stack.md` — build, start, CLI, cleanup
-- `docs/qa/reference/fixtures.md` — fixture paths and uploads
+- `docs/` — the QA docs (overview, guides, reference)
+- `docs/guides/gherkin-runs.md` — the runner and lint commands
+- `docs/guides/running-the-stack.md` — build, start, CLI, cleanup
+- `docs/reference/fixtures.md` — fixture paths and uploads
 - `qa/features/` — Gherkin plans, one file per area
 - `qa/scripts/bdd/` — the manual test runner and ID checker
 - `qa/scripts/mcp-call.ts` — the MCP helper

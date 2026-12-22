@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -20,131 +20,48 @@ function sha256(text: string | Buffer): string {
 }
 
 describe('release contract', () => {
-  it('README documents install, build, configuration, usage, cleanup, security caveats, and licensing sections', () => {
+  it('README is a landing page with description, features, installation, quick start, and documentation links', () => {
     const readme = readRepoFile('README.md');
     for (const heading of [
       '# AdGuard MCP Server',
-      '## Requirements',
-      '## Install And Build',
-      '## Configuration',
-      '## Usage',
-      '## Cleanup',
-      '## Security Caveats',
-      '## Licensing And Source Offer',
-      '## GPL-3.0 License Text',
+      '## Description',
+      '## Features',
+      '## Installation',
+      '## Quick Start',
+      '## Documentation',
     ]) {
       expect(readme.split('\n')).toContain(heading);
-    }
-
-    for (const phrase of [
-      'Node.js 26',
-      'pnpm 11.25.0',
-      'Docker CLI',
-      'local Unix socket',
-      'network access',
-      'pnpm install --frozen-lockfile',
-      'pnpm build',
-      'docker build -t adguard-mcp-browser:latest .',
-      'pnpm link --global',
-      'pnpm check',
-      'pnpm test:integration',
-    ]) {
-      expect(readme).toContain(phrase);
-    }
-
-    for (const phrase of [
-      '"command": "adguard-mcp"',
-      '-s',
-      '--session',
-      'ADGUARD_MCP_SESSION',
-      'default',
-      '--workspace',
-      'ADGUARD_MCP_WORKSPACE',
-      'current directory',
-      '--persistent',
-      'ADGUARD_MCP_PERSISTENT',
-      '1 or true',
-      'temporary',
-      '--image',
-      'ADGUARD_MCP_IMAGE',
-      'adguard-mcp-browser:latest',
-      '--add-host <host:ip>',
-      'repeatable',
-      'Explicit flags win',
-      '[A-Za-z0-9._-]{1,64}',
-    ]) {
-      expect(readme).toContain(phrase);
     }
 
     for (const phrase of [
       'Playwright browser tools',
       'fifteen',
       'adguard_*',
-      'browser_run_code_unsafe',
-      'webmcp_*',
-      'hidden',
-      'rejected',
-      'named session',
-      'list [--all]',
-      'close [-s name]',
-      'close-all',
-      'delete-data [-s name]',
-      'outcome_unknown',
-    ]) {
-      expect(readme).toContain(phrase);
-    }
-
-    for (const phrase of [
+      'npm install -g adguard-mcp',
+      'docker build -t adguard-mcp-browser:latest .',
+      '"command": "adguard-mcp"',
+      '/tmp/adguard-workspace',
+      'adguard_status',
       'browser_close',
-      'host exit',
-      'container running',
-      'delete-data',
-      'refuses',
-      'profile flush may be incomplete',
+      'docs/README.md',
+      'docs/reference/licensing.md',
     ]) {
       expect(readme).toContain(phrase);
     }
 
-    for (const phrase of [
-      'non-root',
-      'loopback-only',
-      'random bearer token',
-      'Docker child environment',
-      'Docker metadata',
-      'Docker access is a trusted boundary',
-      'read-write at `/work`',
-      'not a hard security boundary',
-      'container mount set is the real boundary',
-      '<all_urls>',
-      'untrusted accounts or secrets',
-      'Docker Desktop host gateway',
-      'no credentials in the image or repository',
-      'persistent profiles',
-      'cookies',
-      'site storage',
-      'browsing data',
-      'untrusted data',
-      'local Unix socket Docker endpoint only',
-    ]) {
-      expect(readme).toContain(phrase);
-    }
-
-    for (const phrase of [
-      'GPL-3.0',
-      'v5.6.3',
-      'Apache-2.0',
-      'Chromium',
-      '/app/LICENSE',
-      '/app/THIRD_PARTY_NOTICES.md',
-    ]) {
-      expect(readme).toContain(phrase);
+    for (const match of readme.matchAll(/\]\(([^)]+)\)/g)) {
+      const target = match[1]?.split('#')[0] ?? '';
+      if (target.length === 0 || /^https?:/.test(target)) {
+        continue;
+      }
+      expect(existsSync(repoRoot + target), target).toBe(true);
     }
   });
 
-  it('README and third-party notices include extension v5.6.3 source URL, archive checksum, and written source offer', () => {
-    const readme = readRepoFile('README.md');
+  it('licensing reference and third-party notices include extension v5.6.3 source URL, archive checksum, and written source offer', () => {
+    const licensing = readRepoFile('docs/reference/licensing.md');
     const notices = readRepoFile('THIRD_PARTY_NOTICES.md');
-    for (const document of [readme, notices]) {
+    for (const document of [licensing, notices]) {
       expect(document).toContain('v5.6.3');
       expect(document).toContain(SOURCE_URL);
       expect(document).toContain(ARCHIVE_URL);
@@ -162,7 +79,7 @@ describe('release contract', () => {
     expect(notices).toContain('/app/THIRD_PARTY_NOTICES.md');
   });
 
-  it('README includes the canonical GPL-3.0 license text matching LICENSE', () => {
+  it('licensing reference includes the canonical GPL-3.0 license text matching LICENSE', () => {
     const license = readRepoFile('LICENSE');
     expect(sha256(license)).toBe(GPL_SHA256);
     for (const marker of [
@@ -173,10 +90,10 @@ describe('release contract', () => {
     ]) {
       expect(license).toContain(marker);
     }
-    const readme = readRepoFile('README.md');
-    expect(readme).toContain('https://www.gnu.org/licenses/gpl-3.0.txt');
-    expect(readme).toContain(GPL_SHA256);
-    const match = /## GPL-3\.0 License Text\r?\n[\s\S]*?```text\r?\n([\s\S]*?)```/.exec(readme);
+    const licensing = readRepoFile('docs/reference/licensing.md');
+    expect(licensing).toContain('https://www.gnu.org/licenses/gpl-3.0.txt');
+    expect(licensing).toContain(GPL_SHA256);
+    const match = /## GPL-3\.0 License Text\r?\n[\s\S]*?```text\r?\n([\s\S]*?)```/.exec(licensing);
     expect(match).not.toBeNull();
     expect(match![1]).toBe(license);
   });

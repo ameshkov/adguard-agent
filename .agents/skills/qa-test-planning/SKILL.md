@@ -20,13 +20,13 @@ The only artifacts this workflow relies on:
 - `qa/scripts/fixture-server.ts` — the deterministic fixture server
 - `qa/package.json` — exposes the `bdd:run`, `lint:gherkin`, and
   `mcp` scripts
-- `docs/qa/` — instructions: the QA stack, how to start it, and the
+- `docs/` — instructions: the QA stack, how to start it, and the
   inputs the plans assume (listed under "QA Stack" in the root
   `README.md`; runner commands are in
-  `docs/qa/guides/gherkin-runs.md`; fixtures are in
-  `docs/qa/reference/fixtures.md`)
+  `docs/guides/gherkin-runs.md`; fixtures are in
+  `docs/reference/fixtures.md`)
 
-Everything else is project specific and documented in `docs/qa/`.
+Everything else is project specific and documented in `docs/`.
 Do not assume this is a server, a specific runtime, or the host package
 manager. The root scripts `pnpm qa:run`, `pnpm lint:gherkin`, and
 `pnpm qa:mcp` are normally run from the repository root; the
@@ -138,20 +138,20 @@ a human tester carries out against the test stack.
   manual tester is not asked to verify something the system does not do.
 - If the fixture needs a new page, script, or filter list, add it under
   `qa/fixtures/`, serve it through `qa/scripts/fixture-server.ts`, and
-  document it in `docs/qa/reference/fixtures.md`.
+  document it in `docs/reference/fixtures.md`.
 
 ## Step 4 — Verify
 
 The ID convention and Gherkin syntax are enforced automatically by the
 QA package's `lint:gherkin` script (which runs the check script in
 `qa/scripts/bdd/` plus `gherkin-lint`). Invoke it as
-`docs/qa/guides/gherkin-runs.md` documents — normally from the
+`docs/guides/gherkin-runs.md` documents — normally from the
 repository root with `pnpm lint:gherkin`. It is also part of
 `pnpm check`.
 
 Do not weaken existing scenarios to make a new one fit — keep the plan
 honest. If the environment itself changed (new helper option, fixture
-path, script, build step), update the QA docs (`docs/qa/`) in the same
+path, script, build step), update the QA docs (`docs/`) in the same
 change and keep the root README's QA Stack link/handoff in sync.
 
 ## Step 5 — Select cases for the manual run
@@ -181,7 +181,7 @@ The runner is interactive — the tester marks each case pass/fail/skip
 and records a free-text description; reports land in
 `qa/output/<run-id>/` (`report.json` and `report.md`). Before running
 selected cases, build the current code and worker image and start the
-fixture server as described in `docs/qa/guides/running-the-stack.md`.
+fixture server as described in `docs/guides/running-the-stack.md`.
 
 ## Reference files
 
@@ -190,4 +190,4 @@ fixture server as described in `docs/qa/guides/running-the-stack.md`.
 - `qa/scripts/mcp-call.ts` — MCP helper for manual scenarios
 - `qa/scripts/fixture-server.ts` — deterministic fixture server
 - `qa/package.json` — exposes `bdd:run`, `lint:gherkin`, and `mcp`
-- `docs/qa/` — instructions, must stay in sync with the environment
+- `docs/` — instructions, must stay in sync with the environment
