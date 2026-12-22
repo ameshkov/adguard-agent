@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ToolResult } from '../../src/shared/types.js';
+import { PACKAGE_VERSION, type ToolResult } from '../../src/shared/types.js';
 import type { BrowserManager } from '../../src/worker/browser.js';
 import type { ExtensionBridge } from '../../src/worker/adguard/bridge.js';
 import { createWorkerToolCore } from '../../src/worker/main.js';
@@ -905,7 +905,7 @@ describe('acceptance', () => {
     const higherVolume = trackVolume(workspace, higherSession);
     const higherMeta = {
       profileVersion: 2,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       extensionVersion: '5.6.3',
       chromiumVersion: '143.0.0.0',
       uid: hostUid(),

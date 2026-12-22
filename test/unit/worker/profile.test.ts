@@ -20,11 +20,12 @@ import {
   writeProfileMetadataAtomically,
   type ProfileMetadata,
 } from '../../../src/worker/profile.js';
+import { PACKAGE_VERSION } from '../../../src/shared/types.js';
 
 function validMetadata(overrides: Partial<ProfileMetadata> = {}): ProfileMetadata {
   return {
     profileVersion: 1,
-    workerVersion: '0.1.0',
+    workerVersion: PACKAGE_VERSION,
     extensionVersion: '5.6.3',
     chromiumVersion: '143.0.0.0',
     uid: 501,
@@ -220,7 +221,7 @@ describe('worker profile', () => {
     const metaPath = path.join(root, 'meta.json');
     const oldMetadata = validMetadata({ profileVersion: 1, workerVersion: 'old' });
     const newMetadata = buildProfileMetadata({
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       extensionVersion: '5.6.3',
       chromiumVersion: '143.0.0.0',
       uid: 501,
@@ -253,7 +254,7 @@ describe('worker profile', () => {
   it('buildProfileMetadata emits profileVersion 1, supporting component versions, and owner UID and GID', () => {
     expect(
       buildProfileMetadata({
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
         extensionVersion: '5.6.3',
         chromiumVersion: '143.0.0.0',
         uid: 501,
@@ -261,7 +262,7 @@ describe('worker profile', () => {
       }),
     ).toEqual({
       profileVersion: 1,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       extensionVersion: '5.6.3',
       chromiumVersion: '143.0.0.0',
       uid: 501,
@@ -269,7 +270,7 @@ describe('worker profile', () => {
     });
     expect(
       buildProfileMetadata({
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
         extensionVersion: '5.6.3',
         chromiumVersion: '143.0.0.0',
         uid: 501,

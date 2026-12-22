@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import type { ToolResult } from '../../src/shared/types.js';
+import { PACKAGE_VERSION, type ToolResult } from '../../src/shared/types.js';
 import { startFixtureServer } from '../fixtures/page-server.js';
 import {
   inspectContainerByNameOrId,
@@ -278,7 +278,7 @@ describe('Docker host and worker container integration', () => {
       ok: true,
       state: 'running',
       protocol: 1,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
     });
 
     expect(host.stdoutLines.join('\n')).not.toContain(info!.token);

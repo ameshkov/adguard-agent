@@ -11,6 +11,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium, type BrowserContext, type Page } from 'playwright';
+import { PACKAGE_VERSION } from '../../../src/shared/types.js';
 import { createBrowserManager } from '../../../src/worker/browser.js';
 import {
   ExtensionAbortedError,
@@ -526,7 +527,7 @@ describe('BrowserManager', () => {
       {
         content: JSON.stringify({
           profileVersion: 2,
-          workerVersion: '0.1.0',
+          workerVersion: PACKAGE_VERSION,
           extensionVersion: '5.6.3',
           chromiumVersion: '143.0.0.0',
           uid: 501,
@@ -539,7 +540,7 @@ describe('BrowserManager', () => {
       {
         content: JSON.stringify({
           profileVersion: 1,
-          workerVersion: '0.1.0',
+          workerVersion: PACKAGE_VERSION,
           extensionVersion: '5.6.3',
           chromiumVersion: '143.0.0.0',
           uid: 502,
@@ -560,7 +561,7 @@ describe('BrowserManager', () => {
         profileMetaPath: metaPath,
         runtimeUid: scenario.runtimeUid,
         runtimeGid: scenario.runtimeGid,
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
         launchPersistentContext: launch,
         sleep: async () => undefined,
         now: () => 0,
@@ -584,7 +585,7 @@ describe('BrowserManager', () => {
       profileMetaPath: failedLaunchMeta,
       runtimeUid: 501,
       runtimeGid: 20,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       launchPersistentContext: async () => {
         throw new Error('launch failed');
       },
@@ -605,7 +606,7 @@ describe('BrowserManager', () => {
       profileMetaPath: failedReadyMeta,
       runtimeUid: 501,
       runtimeGid: 20,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       launchPersistentContext: async () => failedReadyContext.context,
       sleep: async () => undefined,
       now: () => 0,
@@ -628,7 +629,7 @@ describe('BrowserManager', () => {
       profileMetaPath: successMeta,
       runtimeUid: 501,
       runtimeGid: 20,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       launchPersistentContext: async () => successContext.context,
       sleep: async () => undefined,
       now: () => 0,
@@ -636,7 +637,7 @@ describe('BrowserManager', () => {
     await successManager.ensureReady();
     expect(JSON.parse(readFileSync(successMeta, 'utf8'))).toEqual({
       profileVersion: 1,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       extensionVersion: '5.6.3',
       chromiumVersion: '143.0.0.0',
       uid: 501,
@@ -683,7 +684,7 @@ describe('BrowserManager', () => {
       profileMetaPath: metaPath,
       runtimeUid: 501,
       runtimeGid: 20,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       profileMigrations: { 0: migration },
       launchPersistentContext: launch,
       sleep: async () => undefined,
@@ -695,7 +696,7 @@ describe('BrowserManager', () => {
     expect(events).toEqual(['migrate', 'launch']);
     expect(JSON.parse(readFileSync(metaPath, 'utf8'))).toEqual({
       profileVersion: 1,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       extensionVersion: '5.6.3',
       chromiumVersion: '143.0.0.0',
       uid: 501,
@@ -720,7 +721,7 @@ describe('BrowserManager', () => {
       profileMetaPath: metaPath,
       runtimeUid: 501,
       runtimeGid: 20,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       sleep: async () => undefined,
       now: () => 0,
     });
@@ -750,7 +751,7 @@ describe('BrowserManager', () => {
     expect(settings[extensionIds[0]!]?.user_scripts_enabled).toBe(true);
     expect(JSON.parse(readFileSync(metaPath, 'utf8'))).toEqual({
       profileVersion: 1,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       extensionVersion: '5.6.3',
       chromiumVersion: '143.0.0.0',
       uid: 501,
@@ -772,7 +773,7 @@ describe('BrowserManager', () => {
       profileMetaPath: metaPath,
       runtimeUid: 501,
       runtimeGid: 20,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       launchPersistentContext: async () => context.context,
       sleep: async () => undefined,
       now: () => 0,
@@ -824,7 +825,7 @@ describe('BrowserManager', () => {
       profileMetaPath: metaPath,
       runtimeUid: 501,
       runtimeGid: 20,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       launchPersistentContext: launch,
       sleep: async () => undefined,
       now: () => 0,

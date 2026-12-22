@@ -134,7 +134,7 @@ describe('host worker client', () => {
       attempt += 1;
       if (attempt < 3) {
         return jsonResponse(
-          { ok: false, state: 'starting', protocol: 1, workerVersion: '0.1.0' },
+          { ok: false, state: 'starting', protocol: 1, workerVersion: PACKAGE_VERSION },
           503,
         );
       }

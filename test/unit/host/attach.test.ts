@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  PACKAGE_VERSION,
   ToolFailureError,
   type ContainerInfo,
   type ServeConfig,
@@ -124,7 +125,7 @@ describe('attachSession', () => {
         ok: true,
         state: 'running',
         protocol: 1,
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
       }),
     );
     const connectWorkerClient = vi.fn(async () => fakeWorker.worker);
@@ -167,7 +168,7 @@ describe('attachSession', () => {
         ok: true,
         state: 'running',
         protocol: 1,
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
       }),
     );
     const connectWorkerClient = vi.fn(async () => fakeWorker.worker);
@@ -243,7 +244,7 @@ describe('attachSession', () => {
         ok: true,
         state: 'running',
         protocol: 1,
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
       }),
     );
     const connectWorkerClient = vi.fn(async () => fakeWorker.worker);
@@ -536,7 +537,7 @@ describe('attachSession', () => {
         ok: true,
         state: 'running',
         protocol: 1,
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
       }),
     );
     const attached = await attachSession({
@@ -595,7 +596,7 @@ describe('attachSession', () => {
       ok: true,
       state: 'running',
       protocol: 1,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
     }));
     const connectWorkerClient = vi.fn(async () => fakeWorker.worker);
     const attached = await attachSession({
@@ -660,12 +661,17 @@ describe('attachSession', () => {
       attempts += 1;
       if (attempts === 1) {
         return new Response(
-          JSON.stringify({ ok: false, state: 'starting', protocol: 1, workerVersion: '0.1.0' }),
+          JSON.stringify({
+            ok: false,
+            state: 'starting',
+            protocol: 1,
+            workerVersion: PACKAGE_VERSION,
+          }),
           { status: 503, headers: { 'Content-Type': 'application/json' } },
         );
       }
       return new Response(
-        JSON.stringify({ ok: true, state: 'running', protocol: 1, workerVersion: '0.1.0' }),
+        JSON.stringify({ ok: true, state: 'running', protocol: 1, workerVersion: PACKAGE_VERSION }),
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       );
     });
@@ -690,7 +696,7 @@ describe('attachSession', () => {
       ok: false as const,
       state: 'closing' as const,
       protocol: 1,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
     };
     const closing = makeDockerInfo({
       id: 'closing-id',
@@ -733,7 +739,7 @@ describe('attachSession', () => {
         ok: true,
         state: 'running',
         protocol: 1,
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
       });
     const fakeWorker = makeFakeWorkerClient();
     const attached = await attachSession({
@@ -780,7 +786,7 @@ describe('attachSession', () => {
         ok: false,
         state: 'closing',
         protocol: 1,
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
       });
     });
     try {
@@ -847,7 +853,7 @@ describe('attachSession', () => {
             ok: false,
             state: 'closing',
             protocol: 1,
-            workerVersion: '0.1.0',
+            workerVersion: PACKAGE_VERSION,
           });
         }) as never,
         connectWorkerClient: vi.fn() as never,
@@ -985,7 +991,7 @@ describe('attachSession', () => {
         ok: true,
         state: 'running',
         protocol: 1,
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
       })) as never,
       connectWorkerClient: (async () => fakeWorker.worker) as never,
     });
@@ -1078,7 +1084,7 @@ describe('attachSession', () => {
           ok: true,
           state: 'running',
           protocol: 1,
-          workerVersion: '0.1.0',
+          workerVersion: PACKAGE_VERSION,
         })) as never,
         connectWorkerClient: (async () => {
           throw new ToolFailureError(
@@ -1197,7 +1203,7 @@ describe('attachSession', () => {
           ok: true,
           state: 'running',
           protocol: 1,
-          workerVersion: '0.1.0',
+          workerVersion: PACKAGE_VERSION,
         })) as never,
         connectWorkerClient: (async () => {
           throw new Error('connect failed for ' + secretToken);
@@ -1215,7 +1221,7 @@ describe('attachSession', () => {
       ok: false as const,
       state: 'closing' as const,
       protocol: 1,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
     };
     const closing = makeDockerInfo({
       id: 'closing-id',
@@ -1259,7 +1265,7 @@ describe('attachSession', () => {
         ok: true,
         state: 'running',
         protocol: 1,
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
       });
     const fakeWorker = makeFakeWorkerClient();
     const attached = await attachSession({
@@ -1287,7 +1293,7 @@ describe('attachSession', () => {
       ok: false as const,
       state: 'closing' as const,
       protocol: 1,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
     };
     const closing = makeDockerInfo({
       id: 'closing-id',
@@ -1324,7 +1330,7 @@ describe('attachSession', () => {
         ok: true,
         state: 'running',
         protocol: 1,
-        workerVersion: '0.1.0',
+        workerVersion: PACKAGE_VERSION,
       });
     const fakeWorker = makeFakeWorkerClient();
     const connectWorkerClient = vi.fn(async () => fakeWorker.worker);

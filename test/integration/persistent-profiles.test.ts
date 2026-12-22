@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ToolResult } from '../../src/shared/types.js';
+import { PACKAGE_VERSION, type ToolResult } from '../../src/shared/types.js';
 import { volumeNameFor } from '../../src/host/session.js';
 import { startFixtureServer, type FixtureServer } from '../fixtures/page-server.js';
 import {
@@ -414,7 +414,7 @@ describe('persistent profiles', () => {
     const volume = trackVolume(workspace, sessionName);
     const meta = {
       profileVersion: 2,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
       extensionVersion: '5.6.3',
       chromiumVersion: '143.0.0.0',
       uid: uid(),

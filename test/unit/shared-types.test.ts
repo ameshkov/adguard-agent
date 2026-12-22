@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ADGUARD_RECONCILIATION_TOOLS,
@@ -23,8 +24,11 @@ describe('shared types', () => {
     expect(SESSION_NAME_PATTERN.test('A.b_c-1')).toBe(true);
     expect(SESSION_NAME_PATTERN.test('has space')).toBe(false);
     expect(SESSION_NAME_PATTERN.test('a'.repeat(65))).toBe(false);
-    expect(PACKAGE_VERSION).toBe('0.1.0');
-    expect(loadPackageVersion()).toBe('0.1.0');
+    const manifest = JSON.parse(
+      readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
+    ) as { version: string };
+    expect(PACKAGE_VERSION).toBe(manifest.version);
+    expect(loadPackageVersion()).toBe(manifest.version);
   });
 
   it('ADGUARD_RECONCILIATION_TOOLS and reconciliationToolForTool match design values', () => {

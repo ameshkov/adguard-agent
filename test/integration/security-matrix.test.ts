@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ToolResult } from '../../src/shared/types.js';
+import { PACKAGE_VERSION, type ToolResult } from '../../src/shared/types.js';
 import { buildContainerLabels, containerNameFor, volumeNameFor } from '../../src/host/session.js';
 import {
   createImageVariant,
@@ -162,7 +162,7 @@ describe('security and failure matrix', () => {
       ok: true,
       state: 'running',
       protocol: 1,
-      workerVersion: '0.1.0',
+      workerVersion: PACKAGE_VERSION,
     });
 
     const result = await host.callTool('adguard_status', {});
@@ -267,7 +267,9 @@ describe('security and failure matrix', () => {
     const versionHost = await spawnHost({ workspace, sessionName: versionSession });
     const versionResult = await versionHost.callTool('adguard_status', {});
     const versionText = expectToolError(versionResult, '[session_config_mismatch]');
-    expect(versionText).toMatch(/Worker version 9\.9\.9 does not match expected version 0\.1\.0/);
+    expect(versionText).toContain(
+      'Worker version 9.9.9 does not match expected version ' + PACKAGE_VERSION,
+    );
     expect(versionText).toContain('adguard-agent close -s ' + versionSession);
     expect(versionText).toMatch(/rebuild|update/);
     const versionContainer = await inspectContainerByNameOrId(versionWorker.containerId);
