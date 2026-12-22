@@ -1,6 +1,6 @@
 {
   "name": "adguard-agent",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Stdio MCP server for Playwright browser tools and the AdGuard Browser Extension",
   "license": "GPL-3.0-only",
   "repository": {

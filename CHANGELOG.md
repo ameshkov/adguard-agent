@@ -53,5 +53,6 @@ and this project adheres to
 - Updated the README, CLI, configuration, tools, error, QA, and release
   documentation for `prepare` and workspace output behavior.
 
-[unreleased]: https://github.com/ameshkov/adguard-agent/compare/v0.1.2...HEAD
+[unreleased]: https://github.com/ameshkov/adguard-agent/compare/v0.1.3...HEAD
+[v0.1.3]: https://github.com/ameshkov/adguard-agent/releases/tag/v0.1.3
 [v0.1.2]: https://github.com/ameshkov/adguard-agent/releases/tag/v0.1.2
