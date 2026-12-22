@@ -28,6 +28,11 @@ documentation to this file.
   - `pnpm format:check` to check Prettier formatting
   - `pnpm exec prettier --write .` to fix formatting issues
 
+- You MUST update `CHANGELOG.md` under `## [Unreleased]` for every
+  observable change — something a user of the project can notice, not just an
+  internal edit such as formatting, lint, or tests — as part of the same
+  change.
+
 - You MUST update the unit tests for changed code.
 
 - You MUST run `pnpm check` and make all checks pass before you finish.
@@ -256,10 +261,18 @@ Layer rules:
   registry instead of copying versions from memory or another repository.
   Keep runtime dependencies in root `package.json` and QA-only tooling in
   `qa/package.json`.
-- **Docker image versions**: the worker image pins the AdGuard Browser
-  Extension `v5.6.3` archive and its SHA-256 checksum. Update the version,
-  archive checksum, source URL, notice files, and release-contract tests
-  together.
+- **Docker image version defaults**: the `Dockerfile` defaults pin the
+  AdGuard Browser Extension `v5.6.3` archive and its SHA-256 checksum for
+  direct source builds; `npx adguard-agent prepare` overrides the build args
+  with the latest AdGuard release and latest stable Chrome for Testing unless
+  versions are specified. When changing the pinned AdGuard baseline, update
+  the Dockerfile defaults, archive checksum, source URL, notice files, and
+  release-contract tests together.
+- **Packaged tool catalog**: whenever you change the Playwright dependency
+  version (`playwright` or `@playwright/mcp`) or change any AdGuard tool
+  definition, description, or schema, regenerate
+  `src/shared/tool-catalog.json` with `pnpm generate:tool-catalog` and commit
+  the updated catalog.
 
 ### Configuration & Documentation
 
@@ -284,6 +297,10 @@ Layer rules:
   `docs/reference/repository-layout.md` when directories, modules, or entry
   points change. Update `qa/features/*.feature` when observable behavior
   changes.
+- **Changelog**: record observable changes under `## [Unreleased]` in
+  `CHANGELOG.md` using the Keep a Changelog categories. On release, move the
+  entries under a new `## [vX.Y.Z] - YYYY-MM-DD` section, leave a fresh
+  `[Unreleased]` section, and update the link references.
 - **Runtime configuration**: document host options and environment variables
   in `docs/reference/cli.md` and `docs/reference/configuration.md`. Explicit
   CLI flags win over `ADGUARD_AGENT_SESSION`, `ADGUARD_AGENT_WORKSPACE`,

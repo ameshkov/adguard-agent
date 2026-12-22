@@ -142,6 +142,30 @@ const SETTING_RULES: Record<SettingKey, SettingRule> = {
   'stealth-block-first-party-cookies-time': { kind: 'nonNegativeFiniteNumber' },
 };
 
+export function describeWhitelistedSettingRules(): string {
+  const enumParts: string[] = [];
+  const numberKeys: string[] = [];
+  const booleanKeys: string[] = [];
+  for (const key of SETTING_KEYS) {
+    const rule = SETTING_RULES[key];
+    if (rule.kind === 'boolean') {
+      booleanKeys.push(key);
+    } else if (rule.kind === 'nonNegativeFiniteNumber') {
+      numberKeys.push(key);
+    } else {
+      enumParts.push(key + ' (' + rule.values.map((value) => String(value)).join(', ') + ')');
+    }
+  }
+  return (
+    'Enum: ' +
+    enumParts.join('; ') +
+    '. Non-negative finite numbers: ' +
+    numberKeys.join(', ') +
+    '. Booleans: ' +
+    booleanKeys.join(', ')
+  );
+}
+
 export function validateSetting(
   key: string,
   value: unknown,

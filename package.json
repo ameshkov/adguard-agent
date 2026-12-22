@@ -26,6 +26,8 @@
     "tsconfig.json",
     "tsconfig.build.json",
     "README.md",
+    "docs/assets",
+    "CHANGELOG.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
   ],
@@ -41,6 +43,7 @@
     "lint": "oxlint src qa && pnpm knip && pnpm lint:gherkin",
     "lint:fix": "oxlint src qa --fix",
     "lint:gherkin": "pnpm --filter @adguard-agent/qa lint:gherkin",
+    "generate:tool-catalog": "pnpm build && node scripts/generate-tool-catalog.mjs && pnpm exec prettier --write src/shared/tool-catalog.json",
     "knip": "knip --production",
     "format:check": "prettier --check .",
     "test:unit": "vitest run test/unit",

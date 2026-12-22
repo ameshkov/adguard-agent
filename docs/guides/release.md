@@ -37,17 +37,20 @@ npm CLI requirement for Trusted Publishing.
 
 ## Prepare the release
 
-1. Set the target version in `package.json`.
-2. Update `README.md`, `THIRD_PARTY_NOTICES.md`, and release-contract
+1. Update `CHANGELOG.md`: move the `[Unreleased]` entries under a new
+   `## [vX.Y.Z] - YYYY-MM-DD` section, leave a fresh `[Unreleased]` section,
+   and update the link references.
+2. Set the target version in `package.json`.
+3. Update `README.md`, `THIRD_PARTY_NOTICES.md`, and release-contract
    tests if the bundled AdGuard extension changes.
-3. Run the full local check:
+4. Run the full local check:
 
    ```bash
    pnpm check
    pnpm test:integration
    ```
 
-4. Commit the release change.
+5. Commit the release change, including `package.json` and `CHANGELOG.md`.
 
 ## Publish a version tag
 

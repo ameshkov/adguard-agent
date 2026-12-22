@@ -39,7 +39,13 @@ import {
   type ExtensionUserRulesResponse,
   type SettingValue,
 } from './messages.js';
-import { SETTING_DEFAULTS, SETTING_KEYS, isSettingKey, validateSetting } from './settings.js';
+import {
+  SETTING_DEFAULTS,
+  SETTING_KEYS,
+  describeWhitelistedSettingRules,
+  isSettingKey,
+  validateSetting,
+} from './settings.js';
 import {
   MAX_ALLOWLIST_CONTENT_LENGTH,
   MAX_ALLOWLIST_DOMAIN_LENGTH,
@@ -287,6 +293,29 @@ function defineTool(name: AdguardToolName, description: string, schema: z.ZodTyp
   };
 }
 
+const USER_RULES_SYNTAX_URL =
+  'https://raw.githubusercontent.com/AdguardTeam/KnowledgeBase/refs/heads/master/docs/general/ad-filtering/create-own-filters.md';
+const SCRIPTLETS_REFERENCE_URL =
+  'https://raw.githubusercontent.com/AdguardTeam/Scriptlets/refs/heads/master/wiki/about-scriptlets.md';
+const TRUSTED_SCRIPTLETS_REFERENCE_URL =
+  'https://raw.githubusercontent.com/AdguardTeam/Scriptlets/refs/heads/master/wiki/about-trusted-scriptlets.md';
+const SCRIPTLETS_COMPATIBILITY_URL =
+  'https://raw.githubusercontent.com/AdguardTeam/Scriptlets/refs/heads/master/wiki/compatibility-table.md';
+const USER_RULES_REFERENCE_TEXT =
+  ' Filter rule syntax: ' +
+  USER_RULES_SYNTAX_URL +
+  '. Scriptlets reference: ' +
+  SCRIPTLETS_REFERENCE_URL +
+  '. Trusted scriptlets: ' +
+  TRUSTED_SCRIPTLETS_REFERENCE_URL +
+  '. Scriptlets compatibility table: ' +
+  SCRIPTLETS_COMPATIBILITY_URL +
+  '.';
+const WHITELISTED_SETTINGS_TEXT =
+  'Only the explicit allowlist of user-facing AdGuard settings ("whitelisted" keys) is accessible; internal extension storage keys and unknown keys are rejected.';
+const WHITELISTED_SETTING_KEYS_TEXT = SETTING_KEYS.join(', ');
+const WHITELISTED_SETTING_RULES_TEXT = describeWhitelistedSettingRules();
+
 /**
  * @internal Exported for tests only; not part of the public module API.
  */
@@ -300,12 +329,20 @@ export const ADGUARD_TOOLS: ToolDefinition[] = [
   ADGUARD_STATUS_TOOL,
   defineTool(
     'adguard_get_settings',
-    'Read whitelisted AdGuard settings, optionally filtered to specific keys.',
+    'Read AdGuard settings. ' +
+      WHITELISTED_SETTINGS_TEXT +
+      ' Whitelisted keys: ' +
+      WHITELISTED_SETTING_KEYS_TEXT +
+      '. Omit "keys" to read all whitelisted settings.',
     ADGUARD_GET_SETTINGS_INPUT_SCHEMA,
   ),
   defineTool(
     'adguard_set_setting',
-    'Change one whitelisted AdGuard setting value.',
+    'Change one AdGuard setting. ' +
+      WHITELISTED_SETTINGS_TEXT +
+      ' Whitelisted keys and allowed values: ' +
+      WHITELISTED_SETTING_RULES_TEXT +
+      '. Use adguard_get_settings to read current values.',
     ADGUARD_SET_SETTING_INPUT_SCHEMA,
   ),
   defineTool(
@@ -345,7 +382,7 @@ export const ADGUARD_TOOLS: ToolDefinition[] = [
   ),
   defineTool(
     'adguard_add_user_rules',
-    'Append one or more user rules without duplicates.',
+    'Append one or more user rules without duplicates.' + USER_RULES_REFERENCE_TEXT,
     ADGUARD_ADD_USER_RULES_INPUT_SCHEMA,
   ),
   defineTool(
@@ -355,7 +392,7 @@ export const ADGUARD_TOOLS: ToolDefinition[] = [
   ),
   defineTool(
     'adguard_set_user_rules',
-    'Replace the full AdGuard user rules text.',
+    'Replace the full AdGuard user rules text.' + USER_RULES_REFERENCE_TEXT,
     ADGUARD_SET_USER_RULES_INPUT_SCHEMA,
   ),
   defineTool(

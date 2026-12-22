@@ -23,7 +23,7 @@ describe('release contract', () => {
   it('README is a landing page with description, features, installation, quick start, and documentation links', () => {
     const readme = readRepoFile('README.md');
     for (const heading of [
-      '# AdGuard Agent',
+      '# AdGuard Agent MCP',
       '## Description',
       '## Features',
       '## Installation',
@@ -44,8 +44,12 @@ describe('release contract', () => {
       '--adguard-version',
       '"command": "npx"',
       '"command": "adguard-agent"',
-      '/tmp/adguard-workspace',
-      'adguard_status',
+      'mcp-compress-router add adguard-agent',
+      'opencode mcp add adguard-agent',
+      'claude mcp add adguard-agent',
+      'codex mcp add adguard-agent',
+      '--workspace',
+      'Block ads on website.com',
       'browser_close',
       'docs/README.md',
       'docs/reference/licensing.md',

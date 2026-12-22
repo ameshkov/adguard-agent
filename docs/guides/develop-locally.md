@@ -7,8 +7,8 @@ checkout. For end-user installation, see the
 ## Prerequisites
 
 - Node.js 26 and pnpm 11.25.0.
-- Docker CLI with a reachable local Unix-socket Docker daemon for the
-  worker image, integration tests, and manual QA.
+- Docker with a running Docker daemon for the worker image, integration
+  tests, and manual QA.
 - Network access for the worker image build.
 
 ## Install and build

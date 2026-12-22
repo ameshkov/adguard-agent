@@ -16,8 +16,10 @@ does not launch Chromium or load the extension.
 The worker container runs Node.js with one Chromium context and the
 unmodified AdGuard Browser Extension. It exposes a bearer-authenticated
 HTTP server with `/health` and `/mcp`. It also hosts the Playwright MCP
-bridge in-process and the AdGuard tool handlers. The first tools request
-starts the container lazily.
+bridge in-process and the AdGuard tool handlers. The first tool request
+starts the container lazily when the worker image is available. If Docker
+or the image is unavailable, `tools/list` returns the packaged tool catalog
+and tool calls fail with `[docker_unavailable]`.
 
 ## Layers and dependency flow
 

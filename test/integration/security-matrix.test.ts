@@ -174,11 +174,20 @@ describe('security and failure matrix', () => {
     expect(await readContainerLogs(info!.id)).not.toContain(token);
   }, 180_000);
 
-  it('missing worker image returns docker_unavailable naming the image and build instructions with no container started', async () => {
+  it('missing worker image still allows tools/list, fails tool calls with build guidance, and starts no container', async () => {
     const workspace = newWorkspace();
     const sessionName = newSessionName();
     const imageRef = 'adguard-agent-missing-image:' + randomUUID().slice(0, 8);
     const host = await spawnHost({ workspace, sessionName, imageRef });
+    const tools = await host.listTools();
+    const names = tools.map((tool) => tool.name);
+    expect(names).toContain('browser_navigate');
+    expect(names).toContain('adguard_status');
+    expect(names).toContain('adguard_set_user_rules');
+    expect(names.some((name) => name === 'browser_run_code_unsafe')).toBe(false);
+    expect(names.some((name) => name.startsWith('webmcp_'))).toBe(false);
+    expect(await listManagedContainers(sessionName)).toEqual([]);
+
     const result = await host.callTool('adguard_status', {});
     const text = expectToolError(result, '[docker_unavailable]');
     expect(text).toContain(imageRef);

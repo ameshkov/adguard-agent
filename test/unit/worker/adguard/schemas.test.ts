@@ -4,6 +4,7 @@ import {
   ADGUARD_TOOL_NAMES,
   ADGUARD_TOOLS,
 } from '../../../../src/worker/adguard/tools.js';
+import { SETTING_KEYS } from '../../../../src/worker/adguard/settings.js';
 import {
   MAX_FILTER_NAME_LENGTH,
   MAX_FILTER_URL_LENGTH,
@@ -86,6 +87,45 @@ describe('AdGuard tool schemas', () => {
       });
       expect((tool.description ?? '').length).toBeGreaterThan(0);
     }
+  });
+
+  it('user rules mutation tool descriptions link filter rule syntax and scriptlet references', () => {
+    for (const name of ['adguard_add_user_rules', 'adguard_set_user_rules']) {
+      const description = ADGUARD_TOOLS.find((tool) => tool.name === name)?.description ?? '';
+      expect(description).toContain(
+        'https://raw.githubusercontent.com/AdguardTeam/KnowledgeBase/refs/heads/master/docs/general/ad-filtering/create-own-filters.md',
+      );
+      expect(description).toContain(
+        'https://raw.githubusercontent.com/AdguardTeam/Scriptlets/refs/heads/master/wiki/about-scriptlets.md',
+      );
+      expect(description).toContain(
+        'https://raw.githubusercontent.com/AdguardTeam/Scriptlets/refs/heads/master/wiki/about-trusted-scriptlets.md',
+      );
+      expect(description).toContain(
+        'https://raw.githubusercontent.com/AdguardTeam/Scriptlets/refs/heads/master/wiki/compatibility-table.md',
+      );
+    }
+  });
+
+  it('settings tool descriptions explain the whitelist and list allowed keys and values', () => {
+    const getDescription =
+      ADGUARD_TOOLS.find((tool) => tool.name === 'adguard_get_settings')?.description ?? '';
+    const setDescription =
+      ADGUARD_TOOLS.find((tool) => tool.name === 'adguard_set_setting')?.description ?? '';
+    for (const description of [getDescription, setDescription]) {
+      expect(description).toContain('explicit allowlist of user-facing AdGuard settings');
+      expect(description).toContain(
+        'internal extension storage keys and unknown keys are rejected',
+      );
+    }
+    for (const key of SETTING_KEYS) {
+      expect(getDescription).toContain(key);
+      expect(setDescription).toContain(key);
+    }
+    expect(getDescription).toContain('Omit "keys" to read all whitelisted settings');
+    expect(setDescription).toContain('appearance-theme (system, light, dark)');
+    expect(setDescription).toContain('stealth-block-third-party-cookies-time');
+    expect(setDescription).toContain('Use adguard_get_settings to read current values');
   });
 
   it('all tool schemas are strict and reject unexpected properties, missing required fields, and wrong types', () => {

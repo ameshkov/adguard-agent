@@ -8,9 +8,7 @@ is, see [About the QA stack](../explanation/qa-stack.md).
 
 - Node.js 26 and pnpm 11.25.0. Install workspace dependencies with
   `pnpm install` from the repository root.
-- Docker CLI with a local Unix socket daemon. In a macOS sandbox VM the
-  engine runs on the host and the runner bridges it into the VM; confirm
-  with `docker info`.
+- Docker with a running Docker daemon.
 - The worker image `adguard-agent-browser:latest`, built from the
   repository root. Rebuild it after Dockerfile, worker, or version
   changes.
@@ -48,15 +46,6 @@ is answering:
 
 ```bash
 curl -s http://localhost:8099/index.html | grep 'AdGuard Agent QA Fixture'
-```
-
-Inside a sandbox VM the script also starts a proxy container publishing
-host port 8099; the worker reaches the fixture at
-`http://host.docker.internal:8099`. Stop the server with Ctrl+C to
-remove the proxy. If a previous proxy was left behind, find it with:
-
-```bash
-docker ps --filter label=adguard-agent.qa-fixture-proxy=true
 ```
 
 ## QA workspace

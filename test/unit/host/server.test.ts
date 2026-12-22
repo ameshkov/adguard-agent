@@ -203,6 +203,30 @@ describe('host server runtime', () => {
     expect(secondAttach).toHaveBeenCalledTimes(1);
   });
 
+  it('listTools returns the packaged catalog when Docker or the worker image is unavailable while callTool still fails', async () => {
+    const attachSession = vi.fn(async () => {
+      throw new ToolFailureError(
+        '[docker_unavailable]',
+        'Worker image adguard-agent-browser:latest is missing. Build it with: npx adguard-agent prepare',
+      );
+    });
+    const runtime = createHostRuntime(config, { attachSession });
+    const tools = await runtime.listTools();
+    const names = tools.map((tool) => tool.name);
+    expect(names).toContain('browser_navigate');
+    expect(names).toContain('adguard_status');
+    expect(names).toContain('adguard_set_user_rules');
+    expect(names.some((name) => name === 'browser_run_code_unsafe')).toBe(false);
+    expect(names.some((name) => name.startsWith('webmcp_'))).toBe(false);
+    expect(attachSession).toHaveBeenCalledTimes(1);
+
+    const result = await runtime.callTool('adguard_status', {});
+    expect(result.isError).toBe(true);
+    expect(resultText(result).startsWith('[docker_unavailable]')).toBe(true);
+    expect(resultText(result)).toContain('npx adguard-agent prepare');
+    expect(attachSession).toHaveBeenCalledTimes(2);
+  });
+
   it('listTools returns worker tools filtered for hidden names', async () => {
     const { session } = makeSession({
       listTools: async () => [

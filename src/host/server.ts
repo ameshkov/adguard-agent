@@ -1,4 +1,5 @@
 import type { Readable, Writable } from 'node:stream';
+import toolCatalog from '../shared/tool-catalog.json' with { type: 'json' };
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
@@ -332,17 +333,26 @@ export function createHostRuntime(config: ServeConfig, deps: HostRuntimeDeps = {
     return closeResult!;
   };
 
+  const packagedToolCatalog = toolCatalog as unknown as ToolDefinition[];
+
   return {
     async listTools(): Promise<ToolDefinition[]> {
       if (closing) {
         throw sessionClosingError();
       }
-      const session = currentSession ? await resolveLiveSession() : await ensureAttached();
-      if (closing) {
-        throw sessionClosingError();
+      try {
+        const session = currentSession ? await resolveLiveSession() : await ensureAttached();
+        if (closing) {
+          throw sessionClosingError();
+        }
+        const tools = await session.worker.listTools();
+        return tools.filter((tool) => !isHiddenToolName(tool.name));
+      } catch (error) {
+        if (error instanceof ToolFailureError && error.prefix === '[docker_unavailable]') {
+          return packagedToolCatalog.filter((tool) => !isHiddenToolName(tool.name));
+        }
+        throw error;
       }
-      const tools = await session.worker.listTools();
-      return tools.filter((tool) => !isHiddenToolName(tool.name));
     },
 
     async callTool(

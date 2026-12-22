@@ -18,6 +18,21 @@ Scenario: A missing worker image fails with docker_unavailable and build guidanc
   And the text contains `npx adguard-agent prepare --image adguard-agent-missing-image:qa-manual`
   And no managed container was started for session "qa-validation-1"
 
+@TC-VALIDATION-4
+Scenario: Tool discovery works before the worker image is built and the first tool call fails with build guidance
+  Given no managed container exists for session "qa-validation-4"
+  When I run the QA MCP helper for session "qa-validation-4" with image `adguard-agent-missing-image:qa-manual` and `tools`
+  Then the output contains `browser_navigate`, `browser_evaluate`, and `browser_take_screenshot`
+  And the output contains all fifteen `adguard_*` tool names
+  And the output does not contain `browser_run_code_unsafe` or any name starting with `webmcp_`
+  And no managed container was started for session "qa-validation-4"
+  When I run the QA MCP helper for session "qa-validation-4" with image `adguard-agent-missing-image:qa-manual` and `adguard_status` with `{}`
+  Then the result is an error with `isError: true`
+  And the text starts with `[docker_unavailable]`
+  And the text names `adguard-agent-missing-image:qa-manual`
+  And the text contains `npx adguard-agent prepare --image adguard-agent-missing-image:qa-manual`
+  And no managed container was started for session "qa-validation-4"
+
 @TC-VALIDATION-2
 Scenario: A remote Docker endpoint is rejected before any Docker work
   Given no managed container exists for session "qa-validation-2"

@@ -1,0 +1,57 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+
+- Added a README illustration and updated the README title to AdGuard Agent MCP.
+- Expanded the settings tool descriptions to explain the whitelisted settings
+  allowlist and list the supported keys and value rules, and linked the filter
+  rule syntax and scriptlet references from the user-rule tools.
+- Reworked the README installation and quick start around default session and
+  workspace behavior, natural-language prompt examples, and setup instructions
+  for MCP Compress Router, OpenCode, Claude Code, Codex, GitHub Copilot
+  (VS Code), and other stdio MCP clients.
+
+### Removed
+
+- Removed the redundant first-session tutorial; the README quick start now covers
+  the first-run workflow.
+
+### Fixed
+
+- Fixed `tools/list` to succeed before the worker image is built or when
+  Docker is unavailable by returning the packaged tool catalog; tool calls
+  still fail with `[docker_unavailable]` and build guidance until
+  `npx adguard-agent prepare` builds the image.
+
+## [v0.1.2] - 2026-12-22
+
+### Added
+
+- Added `npx adguard-agent prepare` to build the worker image from the package
+  or source checkout. It resolves the latest AdGuard Browser Extension release
+  and latest stable Chrome for Testing version by default and supports
+  `--image`, `--adguard-version`, `--adguard-sha256`, and
+  `--chrome-version` overrides.
+- Added architecture-aware Chrome for Testing installation and custom AdGuard
+  version and checksum build arguments to the worker image.
+- Updated missing-image errors to name the `npx adguard-agent prepare`
+  command and any custom image reference.
+
+### Changed
+
+- Changed automatically named Playwright output files to use
+  `.adguard-agent-mcp` in the workspace; explicit filenames continue to
+  resolve from the workspace root.
+- Updated the README, CLI, configuration, tools, error, QA, and release
+  documentation for `prepare` and workspace output behavior.
+
+[unreleased]: https://github.com/ameshkov/adguard-agent/compare/v0.1.2...HEAD
+[v0.1.2]: https://github.com/ameshkov/adguard-agent/releases/tag/v0.1.2

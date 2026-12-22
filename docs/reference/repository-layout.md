@@ -11,7 +11,9 @@ adguard-agent/
 │                         #   and worker implementation
 ├── test/                 # Vitest unit and integration tests plus fixtures
 ├── qa/                   # Manual Gherkin QA suite, runner, and tooling
+├── scripts/              # Maintenance scripts
 ├── docs/                 # Diátaxis documentation
+├── CHANGELOG.md          # Release history and unreleased changes
 ├── .agents/skills/       # Project skills for manual QA workflows
 ├── .github/workflows/    # CI and npm publish workflows
 ├── Dockerfile            # Multi-stage worker image
@@ -26,6 +28,7 @@ adguard-agent/
 | ---------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `src/cli.ts`                       | Host CLI entry point, argument parsing, validation, session commands, and serve startup.         |
 | `src/shared/types.ts`              | Shared protocol constants, tool result types, error prefixes, and the reconciliation map.        |
+| `src/shared/tool-catalog.json`     | Packaged tool definitions used when Docker or the worker image is unavailable.                   |
 | `src/host/server.ts`               | Stdio MCP server, hidden tool filtering, cancellation, `browser_close` recovery, and shutdown.   |
 | `src/host/attach.ts`               | Container reuse, creation, identity checks, worker health checks, and startup cleanup.           |
 | `src/host/docker.ts`               | Docker CLI adapter, endpoint and image validation, image builds, token redaction.                |
