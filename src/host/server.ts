@@ -21,6 +21,9 @@ import {
   waitForWorkerHealth,
 } from './worker-client.js';
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface HostRuntime {
   listTools(): Promise<ToolDefinition[]>;
   callTool(
@@ -31,7 +34,7 @@ export interface HostRuntime {
   close(): Promise<void>;
 }
 
-export interface HostRuntimeDeps {
+interface HostRuntimeDeps {
   docker?: DockerAdapter;
   attachSession?: (options: AttachSessionOptions) => Promise<AttachedSession>;
   generateToken?: () => string;
@@ -51,6 +54,9 @@ function isHiddenToolName(name: string): boolean {
   return name === 'browser_run_code_unsafe' || name.startsWith('webmcp_');
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function hostErrorToToolResult(error: unknown): ToolResult {
   const prefix = error instanceof ToolFailureError ? error.prefix : '[worker_unhealthy]';
   let message = error instanceof Error ? error.message : String(error);
@@ -61,6 +67,9 @@ export function hostErrorToToolResult(error: unknown): ToolResult {
   };
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function createHostRuntime(config: ServeConfig, deps: HostRuntimeDeps = {}): HostRuntime {
   const docker = deps.docker ?? createDockerAdapter();
   const attachFn = deps.attachSession ?? attachSession;

@@ -3,27 +3,36 @@ import { ToolFailureError, type ContainerInfo } from '../shared/types.js';
 import { parseContainerInspect, parseImageId } from './session.js';
 
 const DOCKER_COMMAND_TIMEOUT_MS = 10_000;
-export const DOCKER_STOP_TIMEOUT_SECONDS = 20;
-export const DOCKER_STOP_COMMAND_TIMEOUT_MS = 30_000;
-export const DOCKER_PS_TIMEOUT_MS = 20_000;
-export const CONTAINER_REMOVAL_WAIT_MS = 5_000;
-export const CONTAINER_REMOVAL_POLL_INTERVAL_MS = 250;
+const DOCKER_STOP_TIMEOUT_SECONDS = 20;
+const DOCKER_STOP_COMMAND_TIMEOUT_MS = 30_000;
+const DOCKER_PS_TIMEOUT_MS = 20_000;
+const CONTAINER_REMOVAL_WAIT_MS = 5_000;
+const CONTAINER_REMOVAL_POLL_INTERVAL_MS = 250;
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface DockerCommandOptions {
   env?: NodeJS.ProcessEnv;
   timeoutMs?: number;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface DockerCommandResult {
   stdout: string;
   stderr: string;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface DockerCommandRunner {
   run(args: string[], options?: DockerCommandOptions): Promise<DockerCommandResult>;
 }
 
-export interface DockerCommandErrorDetails {
+interface DockerCommandErrorDetails {
   exitCode?: number | null;
   stdout?: string;
   stderr?: string;
@@ -31,6 +40,9 @@ export interface DockerCommandErrorDetails {
   timedOut?: boolean;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export class DockerCommandError extends Error {
   readonly exitCode: number | null | undefined;
   readonly stdout: string;
@@ -77,11 +89,11 @@ export interface RunSessionContainerSpec {
   addHosts?: string[];
 }
 
-export interface StopContainerResult {
+interface StopContainerResult {
   forced: boolean;
 }
 
-export interface WaitForContainerRemovalOptions {
+interface WaitForContainerRemovalOptions {
   timeoutMs?: number;
   pollIntervalMs?: number;
   sleep?: (ms: number) => Promise<void>;

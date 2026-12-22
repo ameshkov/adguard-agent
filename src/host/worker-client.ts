@@ -16,8 +16,17 @@ import {
   type ToolResult,
 } from '../shared/types.js';
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const WORKER_HEALTH_TIMEOUT_MS = 30_000;
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const WORKER_HEALTH_ATTEMPT_TIMEOUT_MS = 1_000;
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const WORKER_HEALTH_INTERVAL_MS = 250;
 export const WORKER_TERMINATE_TIMEOUT_MS = 2_000;
 
@@ -88,7 +97,7 @@ function errorChain(error: unknown): unknown[] {
   return chain;
 }
 
-export function isMcpSessionNotFoundError(error: unknown): boolean {
+function isMcpSessionNotFoundError(error: unknown): boolean {
   return errorChain(error).some((entry) => {
     if (!(entry instanceof StreamableHTTPError) || entry.code !== 404) {
       return false;

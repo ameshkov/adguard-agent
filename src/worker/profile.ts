@@ -3,7 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ToolFailureError } from '../shared/types.js';
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const CURRENT_PROFILE_VERSION = 1;
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const PROFILE_META_FILENAME = 'meta.json';
 
 export interface ProfileMetadata {
@@ -21,6 +27,9 @@ export type ProfileMigration = (context: {
   toVersion: number;
 }) => void | Promise<void>;
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export class ProfileIncompatibleError extends ToolFailureError {
   constructor(message: string) {
     super('[profile_incompatible]', message);

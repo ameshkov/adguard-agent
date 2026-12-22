@@ -5,8 +5,14 @@ import { createConnection } from '@playwright/mcp';
 import type { BrowserContext } from 'playwright';
 import { PACKAGE_VERSION, type ToolResult } from '../shared/types.js';
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const IN_PROCESS_REQUEST_TIMEOUT_MS = 240_000;
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const PLAYWRIGHT_MCP_CONFIG: NonNullable<Parameters<typeof createConnection>[0]> = {
   browser: { isolated: false },
   capabilities: ['storage'],
@@ -26,7 +32,7 @@ export function filterPlaywrightTools(tools: Tool[]): Tool[] {
 
 type PlaywrightServer = Awaited<ReturnType<typeof createConnection>>;
 
-export type PlaywrightConnectionFactory = (
+type PlaywrightConnectionFactory = (
   config: Parameters<typeof createConnection>[0],
   getContext: () => Promise<BrowserContext>,
 ) => Promise<PlaywrightServer>;

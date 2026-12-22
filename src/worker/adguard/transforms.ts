@@ -2,7 +2,13 @@ export const MAX_FILTER_URL_LENGTH = 2048;
 export const MAX_FILTER_NAME_LENGTH = 256;
 export const MAX_RULE_LINE_LENGTH = 8192;
 export const MAX_RULE_ENTRIES = 200;
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const MAX_USER_RULES_TEXT_LENGTH = 1_000_000;
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const MAX_USER_RULES_LINES = 20_000;
 export const MAX_ALLOWLIST_DOMAINS = 5_000;
 export const MAX_ALLOWLIST_DOMAIN_LENGTH = 253;

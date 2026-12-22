@@ -64,6 +64,9 @@ export const SETTING_DEFAULTS: Record<SettingKey, SettingValue> = {
   'stealth-block-first-party-cookies-time': 4320,
 };
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const REFUSED_SETTING_KEYS = [
   'filters-state',
   'filters-version',
@@ -84,6 +87,9 @@ export function isSettingKey(key: string): key is SettingKey {
   return settingKeySet.has(key);
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function isRefusedSettingKey(key: string): boolean {
   return refusedSettingKeySet.has(key);
 }

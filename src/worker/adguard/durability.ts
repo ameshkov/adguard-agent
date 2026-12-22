@@ -15,16 +15,40 @@ import {
 import { SETTING_DEFAULTS, SETTING_KEYS } from './settings.js';
 import { parseAllowlistContent, splitNonEmptyLines } from './transforms.js';
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const DURABILITY_TIMEOUT_MS = 5_000;
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const DURABILITY_POLL_INTERVAL_MS = 100;
 export const ADGUARD_STORAGE_KEY = 'adguard-settings';
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const FILTERS_STATE_KEY = 'filters-state';
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const GROUPS_STATE_KEY = 'groups-state';
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const CUSTOM_FILTERS_KEY = 'custom-filters';
 export const ALLOWLIST_DOMAINS_KEY = 'allowlist-domains';
 export const BLOCK_LIST_DOMAINS_KEY = 'block-list-domains';
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const FILTERS_METADATA_KEY = 'filters-metadata';
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const TRUSTED_DOCUMENTS_KEY = 'trusted-documents';
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const ANNOYANCES_CONSENT_KEY = 'annoyances-consent';
 
 export interface FilterState {
@@ -39,7 +63,7 @@ export interface GroupState {
   touched: boolean;
 }
 
-export interface FiltersMetadata {
+interface FiltersMetadata {
   filters: Array<{
     filterId: number;
     groupId: number;
@@ -50,7 +74,7 @@ export interface FiltersMetadata {
   tags: Array<{ tagId: number; keyword?: string }>;
 }
 
-export interface TrustedDocument {
+interface TrustedDocument {
   domain: string;
   expires: number;
 }
@@ -68,6 +92,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function parseStoredJson<T>(value: unknown): T | undefined {
   if (typeof value !== 'string') {
     return undefined;
@@ -170,6 +197,9 @@ export function parseDomainList(
   return parsed.filter((entry): entry is string => typeof entry === 'string');
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function parseFiltersMetadata(
   storage: Record<string, unknown>,
 ): FiltersMetadata | undefined {
@@ -224,6 +254,9 @@ export function parseFiltersMetadata(
   return { filters, groups, tags };
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function parseTrustedDocuments(storage: Record<string, unknown>): TrustedDocument[] {
   const parsed = parseStoredJson<unknown>(storage[TRUSTED_DOCUMENTS_KEY]);
   if (!Array.isArray(parsed)) {
@@ -239,6 +272,9 @@ export function parseTrustedDocuments(storage: Record<string, unknown>): Trusted
   return result;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function parseAnnoyancesConsent(storage: Record<string, unknown>): number[] {
   const parsed = parseStoredJson<unknown>(storage[ANNOYANCES_CONSENT_KEY]);
   if (!Array.isArray(parsed)) {
@@ -380,10 +416,16 @@ export async function waitForDurableState(options: WaitForDurableStateOptions): 
   );
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function normalizeLocaleCode(code: string): string {
   return code.toLowerCase().replace('-', '_');
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function localeMatches(locales: string[], locale: string): boolean {
   if (!Array.isArray(locales)) {
     return false;
@@ -399,6 +441,9 @@ export function localeMatches(locales: string[], locale: string): boolean {
   return primary !== undefined && primary.length > 0 && normalizedLocales.includes(primary);
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function resolveLanguageSuitableFilterIds(
   filters: ExtensionFilterEntry[],
   locale: { uiLanguage: string; languages: string[] },

@@ -32,8 +32,10 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && chmod +x dist/cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint . && pnpm lint:gherkin",
+    "lint": "oxlint src qa && pnpm knip && pnpm lint:gherkin",
+    "lint:fix": "oxlint src qa --fix",
     "lint:gherkin": "pnpm --filter @adguard-mcp/qa lint:gherkin",
+    "knip": "knip --production",
     "format:check": "prettier --check .",
     "test:unit": "vitest run test/unit",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:unit",
@@ -48,16 +50,14 @@
     "@modelcontextprotocol/sdk": "1.32.3",
     "@playwright/mcp": "0.0.88",
     "playwright": "1.67.0-alpha-2026-12-17",
-    "playwright-core": "1.67.0-alpha-2026-12-17",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "eslint": "10.17.0",
+    "knip": "6.57.0",
+    "oxlint": "1.98.0",
     "prettier": "3.10.3",
     "typescript": "7.1.2",
-    "typescript-eslint": "8.77.0",
-    "vitest": "5.1.2",
-    "@typescript/typescript6": "6.0.2"
+    "vitest": "5.1.2"
   }
 }

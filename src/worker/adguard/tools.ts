@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  ADGUARD_RECONCILIATION_TOOLS,
   ToolFailureError,
   reconciliationToolForTool,
   type AdguardStatusResult,
@@ -60,10 +59,16 @@ import {
   userRulesTextLimitIssues,
 } from './transforms.js';
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const ADGUARD_STATUS_TOOL_NAME = 'adguard_status';
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const ADGUARD_STATUS_INPUT_SCHEMA = z.object({}).strict();
 
-export const ADGUARD_GET_SETTINGS_INPUT_SCHEMA = z
+const ADGUARD_GET_SETTINGS_INPUT_SCHEMA = z
   .object({
     keys: z
       .array(
@@ -77,7 +82,7 @@ export const ADGUARD_GET_SETTINGS_INPUT_SCHEMA = z
 
 const SETTING_VALUE_SCHEMA = z.union([z.boolean(), z.number(), z.string()]);
 
-export const ADGUARD_SET_SETTING_INPUT_SCHEMA = z
+const ADGUARD_SET_SETTING_INPUT_SCHEMA = z
   .object({
     key: z.string(),
     value: SETTING_VALUE_SCHEMA,
@@ -94,15 +99,15 @@ export const ADGUARD_SET_SETTING_INPUT_SCHEMA = z
     }
   });
 
-export const ADGUARD_SET_PROTECTION_INPUT_SCHEMA = z
+const ADGUARD_SET_PROTECTION_INPUT_SCHEMA = z
   .object({
     enabled: z.boolean(),
   })
   .strict();
 
-export const ADGUARD_RESET_EXTENSION_INPUT_SCHEMA = z.object({}).strict();
+const ADGUARD_RESET_EXTENSION_INPUT_SCHEMA = z.object({}).strict();
 
-export const ADGUARD_GET_FILTERS_INPUT_SCHEMA = z
+const ADGUARD_GET_FILTERS_INPUT_SCHEMA = z
   .object({
     includeDisabled: z.boolean().default(true),
   })
@@ -110,14 +115,14 @@ export const ADGUARD_GET_FILTERS_INPUT_SCHEMA = z
 
 const FILTER_ID_SCHEMA = z.number().int().positive();
 
-export const ADGUARD_SET_FILTER_ENABLED_INPUT_SCHEMA = z
+const ADGUARD_SET_FILTER_ENABLED_INPUT_SCHEMA = z
   .object({
     filterId: FILTER_ID_SCHEMA,
     enabled: z.boolean(),
   })
   .strict();
 
-export const ADGUARD_ADD_CUSTOM_FILTER_INPUT_SCHEMA = z
+const ADGUARD_ADD_CUSTOM_FILTER_INPUT_SCHEMA = z
   .object({
     url: z
       .string()
@@ -131,7 +136,7 @@ export const ADGUARD_ADD_CUSTOM_FILTER_INPUT_SCHEMA = z
   })
   .strict();
 
-export const ADGUARD_REMOVE_CUSTOM_FILTER_INPUT_SCHEMA = z
+const ADGUARD_REMOVE_CUSTOM_FILTER_INPUT_SCHEMA = z
   .object({
     filterId: z
       .number()
@@ -140,7 +145,7 @@ export const ADGUARD_REMOVE_CUSTOM_FILTER_INPUT_SCHEMA = z
   })
   .strict();
 
-export const ADGUARD_GET_USER_RULES_INPUT_SCHEMA = z.object({}).strict();
+const ADGUARD_GET_USER_RULES_INPUT_SCHEMA = z.object({}).strict();
 
 const RULE_LINE_SCHEMA = z.string().superRefine((line, ctx) => {
   if (!isValidRuleLine(line)) {
@@ -158,19 +163,19 @@ const RULE_ARRAY_SCHEMA = z
   .array(RULE_LINE_SCHEMA)
   .max(MAX_RULE_ENTRIES, 'must contain at most ' + MAX_RULE_ENTRIES + ' entries');
 
-export const ADGUARD_ADD_USER_RULES_INPUT_SCHEMA = z
+const ADGUARD_ADD_USER_RULES_INPUT_SCHEMA = z
   .object({
     rules: RULE_ARRAY_SCHEMA,
   })
   .strict();
 
-export const ADGUARD_REMOVE_USER_RULES_INPUT_SCHEMA = z
+const ADGUARD_REMOVE_USER_RULES_INPUT_SCHEMA = z
   .object({
     rules: RULE_ARRAY_SCHEMA,
   })
   .strict();
 
-export const ADGUARD_SET_USER_RULES_INPUT_SCHEMA = z
+const ADGUARD_SET_USER_RULES_INPUT_SCHEMA = z
   .object({
     rules: z.string(),
   })
@@ -186,9 +191,9 @@ export const ADGUARD_SET_USER_RULES_INPUT_SCHEMA = z
     }
   });
 
-export const ADGUARD_GET_ALLOWLIST_INPUT_SCHEMA = z.object({}).strict();
+const ADGUARD_GET_ALLOWLIST_INPUT_SCHEMA = z.object({}).strict();
 
-export const ADGUARD_SET_ALLOWLIST_INPUT_SCHEMA = z
+const ADGUARD_SET_ALLOWLIST_INPUT_SCHEMA = z
   .object({
     domains: z
       .array(
@@ -245,10 +250,11 @@ export const ADGUARD_TOOL_NAMES = [
   'adguard_set_allowlist',
 ] as const;
 
-export type AdguardToolName = (typeof ADGUARD_TOOL_NAMES)[number];
+type AdguardToolName = (typeof ADGUARD_TOOL_NAMES)[number];
 
-export const ADGUARD_MUTATION_TOOL_NAMES = Object.keys(ADGUARD_RECONCILIATION_TOOLS);
-
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const ADGUARD_INPUT_SCHEMAS: Record<string, z.ZodType> = {
   adguard_status: ADGUARD_STATUS_INPUT_SCHEMA,
   adguard_get_settings: ADGUARD_GET_SETTINGS_INPUT_SCHEMA,
@@ -281,6 +287,9 @@ function defineTool(name: AdguardToolName, description: string, schema: z.ZodTyp
   };
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const ADGUARD_STATUS_TOOL: ToolDefinition = defineTool(
   ADGUARD_STATUS_TOOL_NAME,
   'Read the AdGuard extension status, including version, protection, filter counts, user rules, allowlist, and rule count.',
@@ -368,6 +377,9 @@ function countNonEmptyLines(content: unknown): number {
   return content.split(/\r?\n/).filter((line) => line.trim().length > 0).length;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function buildAdguardStatusResult(input: {
   optionsData: ExtensionOptionsData;
   userRulesResponse: ExtensionUserRulesResponse;
@@ -417,7 +429,7 @@ function asSentence(text: string): string {
   return text.endsWith('.') ? text : text + '.';
 }
 
-export function invalidInputToolResult(toolName: string, error: z.ZodError): ToolResult {
+function invalidInputToolResult(toolName: string, error: z.ZodError): ToolResult {
   return {
     isError: true,
     content: [
@@ -445,7 +457,7 @@ function invalidInputMessageToolResult(toolName: string, issues: string[]): Tool
   };
 }
 
-export function jsonTextResult(value: unknown): ToolResult {
+function jsonTextResult(value: unknown): ToolResult {
   return {
     content: [{ type: 'text', text: JSON.stringify(value) }],
   };
@@ -503,7 +515,7 @@ export function mapToolFailureToToolResult(
   };
 }
 
-export function mapMutationFailureToToolResult(
+function mapMutationFailureToToolResult(
   error: unknown,
   reconciliationTool: string,
   mutationSent: boolean,
@@ -613,7 +625,7 @@ function formatZodIssues(error: z.ZodError): string {
     .join('; ');
 }
 
-export interface AdguardToolHandlerOptions {
+interface AdguardToolHandlerOptions {
   signal?: AbortSignal;
 }
 
@@ -672,6 +684,9 @@ function reconciliationToolForMutation(toolName: string): string {
   return tool;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function createAdguardStatusHandler(
   bridge: ExtensionBridge,
   getRecentLogs: () => string[] = () => [],

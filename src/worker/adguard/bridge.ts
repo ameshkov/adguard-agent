@@ -130,11 +130,14 @@ export async function openExtensionPopup(
   }
 }
 
-export interface SendExtensionMessageOptions {
+interface SendExtensionMessageOptions {
   timeoutMs?: number;
   signal?: AbortSignal;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export async function sendExtensionMessage<T = unknown>(
   page: Page,
   type: ExtensionMessageType,

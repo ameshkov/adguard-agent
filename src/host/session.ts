@@ -1,10 +1,16 @@
 import { createHash } from 'node:crypto';
 import { ToolFailureError, type ContainerInfo } from '../shared/types.js';
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function buildSessionKey(workspacePath: string, sessionName: string): string {
   return workspacePath + '\0' + sessionName;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function slugForSession(sessionName: string): string {
   return sessionName.toLowerCase().slice(0, 24);
 }

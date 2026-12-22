@@ -15,7 +15,7 @@ export const ADGUARD_RECONCILIATION_TOOLS = {
   adguard_set_allowlist: 'adguard_get_allowlist',
 } as const;
 
-export type AdguardMutationToolName = keyof typeof ADGUARD_RECONCILIATION_TOOLS;
+type AdguardMutationToolName = keyof typeof ADGUARD_RECONCILIATION_TOOLS;
 
 export function reconciliationToolForTool(name: string): string | undefined {
   if (!Object.prototype.hasOwnProperty.call(ADGUARD_RECONCILIATION_TOOLS, name)) {
@@ -24,6 +24,9 @@ export function reconciliationToolForTool(name: string): string | undefined {
   return ADGUARD_RECONCILIATION_TOOLS[name as AdguardMutationToolName];
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export function loadPackageVersion(): string {
   const url = new URL('../../package.json', import.meta.url);
   const parsed: unknown = JSON.parse(readFileSync(url, 'utf8'));
@@ -46,8 +49,6 @@ export const SESSION_NAME_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
 export const DEFAULT_HOME_DIR = '/tmp/adguard-mcp-home';
 export const DEFAULT_CACHE_DIR = '/tmp/adguard-mcp-cache';
 export const DEFAULT_PROFILE_DIR = '/tmp/profile';
-export const DEFAULT_PERSISTENT_DATA_DIR = '/data';
-export const DEFAULT_PERSISTENT_PROFILE_DIR = '/data/profile';
 export const DEFAULT_WORKSPACE_DIR = '/work';
 export const DEFAULT_EXTENSION_DIR = '/opt/adguard';
 export const WORKER_REQUEST_TIMEOUT_MS = 300_000;

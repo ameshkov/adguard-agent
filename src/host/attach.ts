@@ -19,8 +19,8 @@ import {
   type WorkerClient,
 } from './worker-client.js';
 
-export const SESSION_CLOSING_WAIT_MS = 25_000;
-export const SESSION_CLOSING_POLL_INTERVAL_MS = 250;
+const SESSION_CLOSING_WAIT_MS = 25_000;
+const SESSION_CLOSING_POLL_INTERVAL_MS = 250;
 
 export interface AttachSessionOptions {
   config: ServeConfig;
@@ -122,7 +122,7 @@ function validateStableContainerIdentity(
   }
 }
 
-export function validateAttachableContainer(
+function validateAttachableContainer(
   container: ContainerInfo,
   expected: { config: ServeConfig; labels: Record<string, string>; imageId: string },
 ): void {

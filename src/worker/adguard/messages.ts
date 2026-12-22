@@ -29,31 +29,45 @@ export interface ExtensionMessage<T = unknown> {
 
 export type SettingValue = boolean | number | string;
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface ChangeUserSettingData {
   key: string;
   value: SettingValue;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface ChangeApplicationFilteringPausedData {
   state: boolean;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface EnableFiltersGroupData {
   groupId: number;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface DisableFiltersGroupData {
   groupId: number;
 }
 
-export interface AddAndEnableFilterData {
-  filterId: number;
-}
-
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface DisableFilterData {
   filterId: number;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface SubscribeToCustomFilterData {
   filter: {
     customUrl: string;
@@ -62,14 +76,23 @@ export interface SubscribeToCustomFilterData {
   };
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface RemoveAntiBannerFilterData {
   filterId: number;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface SaveUserRulesData {
   value: string;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface SaveAllowlistDomainsData {
   value: string;
 }
@@ -111,6 +134,9 @@ export interface ExtensionFilterEntry {
   timeUpdated?: number;
 }
 
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export interface ExtensionGroupEntry {
   groupId: number;
   groupName: string;
