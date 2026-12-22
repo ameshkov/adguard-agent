@@ -1,4 +1,12 @@
-import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -116,13 +124,22 @@ describe('Playwright bridge', () => {
     expect(capturedGetter).toBe(getContext);
   });
 
-  it('creates the .adguard-agent-mcp output directory and its .gitignore in the workspace', async () => {
+  it('creates .gitignore lazily after automatic output creates .adguard-agent-mcp in the workspace', async () => {
     const workspace = mkdtempSync(path.join(realpathSync(tmpdir()), 'adguard-agent-playwright-'));
     try {
       vi.spyOn(process, 'chdir').mockImplementation(() => undefined);
       const context = {} as BrowserContext;
       const getContext = vi.fn(async () => context);
-      const fake = makeFakeServer({});
+      const outputDir = path.join(workspace, PLAYWRIGHT_OUTPUT_DIR_NAME);
+      const fake = makeFakeServer({
+        onCall: async (params) => {
+          if (params.name === 'browser_take_screenshot') {
+            mkdirSync(outputDir, { recursive: true });
+            writeFileSync(path.join(outputDir, 'page-1.png'), 'png');
+          }
+          return { content: [{ type: 'text', text: 'ok' }] };
+        },
+      });
       let capturedOutputDir: string | undefined;
       const createConnection = vi.fn(async (config: unknown) => {
         capturedOutputDir = (config as { outputDir?: string }).outputDir;
@@ -134,8 +151,13 @@ describe('Playwright bridge', () => {
         createConnection: createConnection as never,
       });
       bridges.push(bridge);
-      const outputDir = path.join(workspace, PLAYWRIGHT_OUTPUT_DIR_NAME);
       expect(capturedOutputDir).toBe(outputDir);
+      expect(existsSync(outputDir)).toBe(false);
+
+      await bridge.callTool('browser_navigate', { url: 'https://example.com' });
+      expect(existsSync(outputDir)).toBe(false);
+
+      await bridge.callTool('browser_take_screenshot', {});
       expect(readFileSync(path.join(outputDir, '.gitignore'), 'utf8')).toBe('*\n');
     } finally {
       rmSync(workspace, { recursive: true, force: true });

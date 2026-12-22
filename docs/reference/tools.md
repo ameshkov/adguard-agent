@@ -11,9 +11,10 @@ start with a prefix from the [error reference](errors.md).
 listing and rejected with `[invalid_input]` when called directly. The
 worker runs the Playwright MCP connection in-process with a shared
 browser context, `isolated: false`, workspace root `/work`, and WebMCP
-disabled. The bridge creates `/work/.adguard-agent-mcp` with a
-`.gitignore`. Playwright MCP writes automatically named files there and
-resolves explicit file names from `/work`.
+disabled. The bridge configures `/work/.adguard-agent-mcp` as the
+automatic output directory. Playwright MCP creates it on the first
+automatic output, and the bridge adds `.gitignore`. Explicit file names
+resolve from `/work`.
 
 `browser_close` is handled by the host. It sends the close call to the
 worker, stops the attached container by its pinned ID, waits for removal,

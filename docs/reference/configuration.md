@@ -82,7 +82,7 @@ containers carry these labels:
 | Path                          | Purpose                                                                              |
 | ----------------------------- | ------------------------------------------------------------------------------------ |
 | `/work`                       | Host workspace, mounted read-write. Explicit file paths and uploads use this root.   |
-| `/work/.adguard-agent-mcp`    | Automatically named Playwright MCP output files. The bridge adds `.gitignore` here.  |
+| `/work/.adguard-agent-mcp`    | Automatically named Playwright MCP output files. Created lazily with `.gitignore`.   |
 | `/data`                       | Persistent volume mount.                                                             |
 | `/data/profile`               | Persistent Chromium and extension profile.                                           |
 | `/data/meta.json`             | Persistent profile metadata (version, worker/extension/Chromium versions, UID, GID). |

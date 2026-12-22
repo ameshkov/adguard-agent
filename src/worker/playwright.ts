@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -32,11 +32,10 @@ export const PLAYWRIGHT_MCP_CONFIG: NonNullable<Parameters<typeof createConnecti
   allowUnrestrictedFileAccess: false,
 };
 
-function preparePlaywrightOutputDir(workspaceDir: string, outputDir: string): void {
-  if (!existsSync(workspaceDir)) {
+function ensurePlaywrightOutputGitignore(outputDir: string): void {
+  if (!existsSync(outputDir)) {
     return;
   }
-  mkdirSync(outputDir, { recursive: true });
   const gitignorePath = path.join(outputDir, '.gitignore');
   try {
     writeFileSync(gitignorePath, '*\n', { flag: 'wx' });
@@ -83,7 +82,6 @@ export async function createPlaywrightBridge(
 ): Promise<PlaywrightBridge> {
   const workspaceDir = options.workspaceDir ?? '/work';
   const outputDir = path.join(workspaceDir, PLAYWRIGHT_OUTPUT_DIR_NAME);
-  preparePlaywrightOutputDir(workspaceDir, outputDir);
   process.chdir(workspaceDir);
   const factory: PlaywrightConnectionFactory =
     options.createConnection ?? ((config, getContext) => createConnection(config, getContext));
@@ -112,10 +110,12 @@ export async function createPlaywrightBridge(
           content: [{ type: 'text', text: '[invalid_input] Tool ' + name + ' is not available.' }],
         };
       }
-      return (await client.callTool({ name, arguments: args ?? {} }, undefined, {
+      const result = (await client.callTool({ name, arguments: args ?? {} }, undefined, {
         timeout: IN_PROCESS_REQUEST_TIMEOUT_MS,
         ...(callOptions?.signal ? { signal: callOptions.signal } : {}),
       })) as ToolResult;
+      ensurePlaywrightOutputGitignore(outputDir);
+      return result;
     },
 
     async close(): Promise<void> {
