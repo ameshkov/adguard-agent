@@ -76,10 +76,14 @@ npm view adguard-agent version
 npx -y adguard-agent@latest --help
 ```
 
-The published package contains the host CLI, `README.md`, `LICENSE`, and
-`THIRD_PARTY_NOTICES.md`. Users install the host CLI from npm, then
-build the worker image from a source checkout:
+The published package contains the host CLI, build context files,
+`README.md`, `LICENSE`, and `THIRD_PARTY_NOTICES.md`. Users install the
+host CLI from npm, then build the worker image with:
 
 ```bash
-docker build -t adguard-agent-browser:latest .
+npx -y adguard-agent prepare
 ```
+
+The command selects the latest AdGuard Browser Extension release and the
+latest stable Chrome for Testing version. Users can pin versions with
+`--chrome-version` and `--adguard-version`.

@@ -42,12 +42,13 @@ The host sets these variables in the worker container. They are
 reference for worker development and diagnostics; do not pass them to
 the host CLI.
 
-| Variable               | Value                                                                                                                             |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `ADGUARD_WORKER_TOKEN` | Required random bearer token for `/health` and `/mcp`.                                                                            |
-| `ADGUARD_PROFILE_DIR`  | Profile directory. Default `/tmp/profile`. Persistent sessions use `/data/profile`.                                               |
-| `HOME`                 | Set to `/tmp/adguard-agent-home` by the container. The worker requires runtime directories under `/tmp` with private permissions. |
-| `XDG_CACHE_HOME`       | Set to `/tmp/adguard-agent-cache` by the worker startup.                                                                          |
+| Variable                         | Value                                                                                                                             |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `ADGUARD_WORKER_TOKEN`           | Required random bearer token for `/health` and `/mcp`.                                                                            |
+| `ADGUARD_PROFILE_DIR`            | Profile directory. Default `/tmp/profile`. Persistent sessions use `/data/profile`.                                               |
+| `HOME`                           | Set to `/tmp/adguard-agent-home` by the container. The worker requires runtime directories under `/tmp` with private permissions. |
+| `XDG_CACHE_HOME`                 | Set to `/tmp/adguard-agent-cache` by the worker startup.                                                                          |
+| `ADGUARD_CHROME_EXECUTABLE_PATH` | Optional Chrome for Testing executable path. The worker uses it when the file exists.                                             |
 
 ## Container settings
 
@@ -78,18 +79,19 @@ containers carry these labels:
 
 ## Paths inside the worker
 
-| Path                          | Purpose                                                                                      |
-| ----------------------------- | -------------------------------------------------------------------------------------------- |
-| `/work`                       | Host workspace, mounted read-write. Screenshots, evaluation output, and uploads belong here. |
-| `/data`                       | Persistent volume mount.                                                                     |
-| `/data/profile`               | Persistent Chromium and extension profile.                                                   |
-| `/data/meta.json`             | Persistent profile metadata (version, worker/extension/Chromium versions, UID, GID).         |
-| `/tmp/profile`                | Temporary Chromium and extension profile.                                                    |
-| `/tmp/adguard-agent-home`     | Worker `HOME`, mode 0700.                                                                    |
-| `/tmp/adguard-agent-cache`    | Worker cache directory, mode 0700.                                                           |
-| `/opt/adguard`                | Unmodified AdGuard Browser Extension v5.6.3.                                                 |
-| `/app/LICENSE`                | GNU GPL-3.0 license text.                                                                    |
-| `/app/THIRD_PARTY_NOTICES.md` | Third-party notices and source offer.                                                        |
+| Path                          | Purpose                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------ |
+| `/work`                       | Host workspace, mounted read-write. Explicit file paths and uploads use this root.   |
+| `/work/.adguard-agent-mcp`    | Automatically named Playwright MCP output files. The bridge adds `.gitignore` here.  |
+| `/data`                       | Persistent volume mount.                                                             |
+| `/data/profile`               | Persistent Chromium and extension profile.                                           |
+| `/data/meta.json`             | Persistent profile metadata (version, worker/extension/Chromium versions, UID, GID). |
+| `/tmp/profile`                | Temporary Chromium and extension profile.                                            |
+| `/tmp/adguard-agent-home`     | Worker `HOME`, mode 0700.                                                            |
+| `/tmp/adguard-agent-cache`    | Worker cache directory, mode 0700.                                                   |
+| `/opt/adguard`                | Unmodified AdGuard Browser Extension v5.6.3.                                         |
+| `/app/LICENSE`                | GNU GPL-3.0 license text.                                                            |
+| `/app/THIRD_PARTY_NOTICES.md` | Third-party notices and source offer.                                                |
 
 ## Related documents
 

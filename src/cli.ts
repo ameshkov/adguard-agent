@@ -12,6 +12,7 @@ import {
   type ServeConfig,
 } from './shared/types.js';
 import { createDockerAdapter, type DockerAdapter } from './host/docker.js';
+import { prepareWorkerImage } from './host/prepare.js';
 import { runStdioServer } from './host/server.js';
 import { assertManagedSessionLabels, containerNameFor, volumeNameFor } from './host/session.js';
 
@@ -32,6 +33,13 @@ export type ParsedCli =
       addHosts: string[];
       persistent: boolean;
     }
+  | {
+      kind: 'prepare';
+      imageRef: string;
+      adguardVersion?: string;
+      adguardSha256?: string;
+      chromeVersion?: string;
+    }
   | { kind: 'list'; workspace: string; all: boolean }
   | { kind: 'close'; workspace: string; sessionName: string }
   | { kind: 'close-all'; workspace: string }
@@ -46,11 +54,13 @@ export interface CliDeps {
   docker?: DockerAdapter;
   hostIdentity?: () => { uid: number; gid: number };
   runServer?: (config: ServeConfig) => Promise<void>;
+  packageRoot?: string;
+  fetchImpl?: typeof fetch;
 }
 
-type CliCommandKind = 'serve' | 'list' | 'close' | 'close-all' | 'delete-data';
+type CliCommandKind = 'serve' | 'prepare' | 'list' | 'close' | 'close-all' | 'delete-data';
 
-const COMMAND_NAMES = new Set<string>(['list', 'close', 'close-all', 'delete-data']);
+const COMMAND_NAMES = new Set<string>(['prepare', 'list', 'close', 'close-all', 'delete-data']);
 
 function isPersistentEnv(value: string | undefined): boolean {
   return value === '1' || value === 'true';
@@ -68,6 +78,9 @@ export function parseCliArgs(argv: string[], env: NodeJS.ProcessEnv, cwd: string
   let sessionName: string | undefined;
   let workspace: string | undefined;
   let imageRef: string | undefined;
+  let adguardVersion: string | undefined;
+  let adguardSha256: string | undefined;
+  let chromeVersion: string | undefined;
   let persistentFlag = false;
   let all = false;
   const addHosts: string[] = [];
@@ -115,7 +128,17 @@ export function parseCliArgs(argv: string[], env: NodeJS.ProcessEnv, cwd: string
           throw new CliUsageError('Option ' + flag + ' does not take a value.');
         }
       }
-      if (!['--session', '--workspace', '--image', '--add-host'].includes(flag)) {
+      if (
+        ![
+          '--session',
+          '--workspace',
+          '--image',
+          '--add-host',
+          '--adguard-version',
+          '--adguard-sha256',
+          '--chrome-version',
+        ].includes(flag)
+      ) {
         throw new CliUsageError('Unknown option: ' + flag);
       }
       if (
@@ -126,7 +149,21 @@ export function parseCliArgs(argv: string[], env: NodeJS.ProcessEnv, cwd: string
       ) {
         rejectInapplicable(flag);
       }
-      if ((flag === '--image' || flag === '--add-host') && command !== 'serve') {
+      if (flag === '--workspace' && command === 'prepare') {
+        rejectInapplicable(flag);
+      }
+      if (flag === '--image' && command !== 'serve' && command !== 'prepare') {
+        rejectInapplicable(flag);
+      }
+      if (flag === '--add-host' && command !== 'serve') {
+        rejectInapplicable(flag);
+      }
+      if (
+        (flag === '--adguard-version' ||
+          flag === '--adguard-sha256' ||
+          flag === '--chrome-version') &&
+        command !== 'prepare'
+      ) {
         rejectInapplicable(flag);
       }
       const value = readOptionValue(argv, index, flag, inlineValue);
@@ -145,6 +182,15 @@ export function parseCliArgs(argv: string[], env: NodeJS.ProcessEnv, cwd: string
           break;
         case '--add-host':
           addHosts.push(value);
+          break;
+        case '--adguard-version':
+          adguardVersion = value;
+          break;
+        case '--adguard-sha256':
+          adguardSha256 = value;
+          break;
+        case '--chrome-version':
+          chromeVersion = value;
           break;
       }
       continue;
@@ -167,6 +213,15 @@ export function parseCliArgs(argv: string[], env: NodeJS.ProcessEnv, cwd: string
       imageRef: imageRef ?? env.ADGUARD_AGENT_IMAGE ?? DEFAULT_IMAGE,
       addHosts,
       persistent: persistentFlag || isPersistentEnv(env.ADGUARD_AGENT_PERSISTENT),
+    };
+  }
+  if (command === 'prepare') {
+    return {
+      kind: 'prepare',
+      imageRef: imageRef ?? env.ADGUARD_AGENT_IMAGE ?? DEFAULT_IMAGE,
+      ...(adguardVersion !== undefined ? { adguardVersion } : {}),
+      ...(adguardSha256 !== undefined ? { adguardSha256 } : {}),
+      ...(chromeVersion !== undefined ? { chromeVersion } : {}),
     };
   }
   if (command === 'list') {
@@ -357,6 +412,58 @@ export function isValidImageReference(ref: string): boolean {
   return pathParts.every((part) => componentPattern.test(part));
 }
 
+function normalizeAdguardVersion(value: string): string {
+  const normalized = value.startsWith('v') ? value.slice(1) : value;
+  if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(normalized)) {
+    throw new CliUsageError('Invalid AdGuard version: ' + value);
+  }
+  return normalized;
+}
+
+function validateChromeVersion(value: string): string {
+  if (!/^\d+\.\d+\.\d+\.\d+$/.test(value)) {
+    throw new CliUsageError(
+      'Invalid Chrome version: ' +
+        value +
+        '. Use a Chrome for Testing version such as 143.0.7499.40.',
+    );
+  }
+  return value;
+}
+
+function validateAdguardSha256(value: string): string {
+  if (!/^[0-9a-fA-F]{64}$/.test(value)) {
+    throw new CliUsageError('Invalid AdGuard archive SHA-256: ' + value);
+  }
+  return value.toLowerCase();
+}
+
+function resolvePrepareConfig(parsed: Extract<ParsedCli, { kind: 'prepare' }>): {
+  imageRef: string;
+  adguardVersion?: string;
+  adguardSha256?: string;
+  chromeVersion?: string;
+} {
+  if (!isValidImageReference(parsed.imageRef)) {
+    throw new CliUsageError('Invalid image reference: ' + parsed.imageRef);
+  }
+  if (parsed.adguardSha256 !== undefined && parsed.adguardVersion === undefined) {
+    throw new CliUsageError('Option --adguard-sha256 requires --adguard-version.');
+  }
+  return {
+    imageRef: parsed.imageRef,
+    ...(parsed.adguardVersion !== undefined
+      ? { adguardVersion: normalizeAdguardVersion(parsed.adguardVersion) }
+      : {}),
+    ...(parsed.adguardSha256 !== undefined
+      ? { adguardSha256: validateAdguardSha256(parsed.adguardSha256) }
+      : {}),
+    ...(parsed.chromeVersion !== undefined
+      ? { chromeVersion: validateChromeVersion(parsed.chromeVersion) }
+      : {}),
+  };
+}
+
 function isValidAddHost(entry: string): boolean {
   if (entry.length === 0 || /\s/.test(entry)) {
     return false;
@@ -380,22 +487,26 @@ export function formatHelp(): string {
   return [
     'Usage:',
     '  adguard-agent [options]',
+    '  adguard-agent prepare [--image <ref>] [--chrome-version <version>] [--adguard-version <version>]',
     '  adguard-agent list [--all] [--workspace <dir>]',
     '  adguard-agent close [-s <name>] [--workspace <dir>]',
     '  adguard-agent close-all [--workspace <dir>]',
     '  adguard-agent delete-data [-s <name>] [--workspace <dir>]',
     '',
-    'Runs the stdio MCP server for an AdGuard browser session or manages session containers.',
+    'Runs the stdio MCP server, prepares the worker image, or manages session containers.',
     '',
     'Options:',
-    '  -s, --session <name>      Session name (env: ADGUARD_AGENT_SESSION, default: default)',
-    '      --workspace <dir>     Workspace directory mounted at /work (env: ADGUARD_AGENT_WORKSPACE, default: current directory)',
-    '      --persistent          Mount a persistent profile volume at /data (env: ADGUARD_AGENT_PERSISTENT=1 or true)',
-    '      --image <ref>         Worker image reference (env: ADGUARD_AGENT_IMAGE, default: ' +
+    '  -s, --session <name>          Session name (env: ADGUARD_AGENT_SESSION, default: default)',
+    '      --workspace <dir>         Workspace directory mounted at /work (env: ADGUARD_AGENT_WORKSPACE, default: current directory)',
+    '      --persistent              Mount a persistent profile volume at /data (env: ADGUARD_AGENT_PERSISTENT=1 or true)',
+    '      --image <ref>             Worker image reference (env: ADGUARD_AGENT_IMAGE, default: ' +
       DEFAULT_IMAGE +
       ')',
-    '      --add-host <host:ip>  Add a Docker host entry; repeatable',
-    '  -h, --help                Show this help',
+    '      --add-host <host:ip>      Add a Docker host entry; repeatable',
+    '      --adguard-version <ver>   AdGuard Browser Extension version for prepare (default: latest release)',
+    '      --adguard-sha256 <hash>   AdGuard extension archive SHA-256 for prepare',
+    '      --chrome-version <ver>    Chrome for Testing version for prepare (default: latest stable)',
+    '  -h, --help                    Show this help',
   ].join('\n');
 }
 
@@ -434,7 +545,7 @@ async function stopSessionContainer(
 }
 
 async function runSessionCommand(
-  parsed: Exclude<ParsedCli, { kind: 'help' } | { kind: 'serve' }>,
+  parsed: Exclude<ParsedCli, { kind: 'help' } | { kind: 'serve' } | { kind: 'prepare' }>,
   workspace: string,
   identity: { uid: number; gid: number },
   docker: DockerAdapter,
@@ -561,6 +672,19 @@ export async function runCli(
     const parsed = parseCliArgs(argv, env, cwd);
     if (parsed.kind === 'help') {
       io.stdout.write(formatHelp() + '\n');
+      return 0;
+    }
+    if (parsed.kind === 'prepare') {
+      const config = resolvePrepareConfig(parsed);
+      const docker = deps.docker ?? createDockerAdapter();
+      await docker.assertLocalEndpoint();
+      io.stdout.write('Building worker image ' + config.imageRef + '...\n');
+      await prepareWorkerImage(docker, {
+        ...config,
+        packageRoot: deps.packageRoot,
+        fetchImpl: deps.fetchImpl,
+      });
+      io.stdout.write('Worker image ' + config.imageRef + ' is ready.\n');
       return 0;
     }
     const hostIdentity = deps.hostIdentity ?? defaultHostIdentity;

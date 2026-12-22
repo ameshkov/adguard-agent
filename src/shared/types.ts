@@ -45,6 +45,9 @@ export const API_PROTOCOL = 1 as const;
 export const WORKER_PORT = 8765;
 export const DEFAULT_SESSION_NAME = 'default';
 export const DEFAULT_IMAGE = 'adguard-agent-browser:latest';
+export const DEFAULT_ADGUARD_VERSION = '5.6.3';
+export const DEFAULT_ADGUARD_SHA256 =
+  '51ae829f5a53c02d3ee88651d949d9005620894071390d64e2700eeca8381fa1';
 export const SESSION_NAME_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
 export const DEFAULT_HOME_DIR = '/tmp/adguard-agent-home';
 export const DEFAULT_CACHE_DIR = '/tmp/adguard-agent-cache';

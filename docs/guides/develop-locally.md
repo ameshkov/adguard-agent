@@ -18,12 +18,15 @@ From the repository root:
 ```bash
 pnpm install --frozen-lockfile
 pnpm build
-docker build -t adguard-agent-browser:latest .
+node dist/cli.js prepare
 ```
 
 The host CLI is built at `dist/cli.js`. Rebuild after every source
 change, because MCP clients start the built CLI and the worker image
-runs the compiled worker code.
+runs the compiled worker code. `node dist/cli.js prepare` builds
+`adguard-agent-browser:latest` from the checkout with the latest
+AdGuard release and latest stable Chrome for Testing. You can also pass
+`--image`, `--chrome-version`, or `--adguard-version`.
 
 ## Run checks
 
@@ -97,7 +100,7 @@ the runner, test IDs, and report files.
 ## Troubleshooting
 
 - `[docker_unavailable]`: confirm `docker info` works and
-  `docker build -t adguard-agent-browser:latest .` succeeded.
+  `node dist/cli.js prepare` succeeded.
 - Empty or missing browser tools: check that the worker image and the
   host build came from the current source tree.
 - Remote Docker endpoint rejected: the host supports only a local Unix

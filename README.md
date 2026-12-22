@@ -29,19 +29,26 @@ and keep browser and extension state with persistent profiles.
 
 Requires Node.js 26 and Docker CLI with a local Unix-socket daemon.
 
-Install the host CLI from npm:
+Build the worker image with `npx` before you start a session:
+
+```bash
+npx -y adguard-agent prepare
+```
+
+The command builds `adguard-agent-browser:latest` with the latest
+AdGuard Browser Extension release and the latest stable Chrome for
+Testing version. To select versions or a different image reference, use:
+
+```bash
+npx -y adguard-agent prepare --image adguard-agent-browser:latest \
+  --chrome-version 159.0.8154.112 --adguard-version 5.6.3
+```
+
+You can also install the CLI globally:
 
 ```bash
 npm install -g adguard-agent
-```
-
-The npm package contains the host CLI. Build the worker image from a
-source checkout before you start a session:
-
-```bash
-git clone https://github.com/ameshkov/adguard-agent.git
-cd adguard-agent
-docker build -t adguard-agent-browser:latest .
+adguard-agent prepare
 ```
 
 ## Quick Start
@@ -58,19 +65,52 @@ Add this server to your MCP client configuration:
 {
   "mcpServers": {
     "adguard": {
-      "command": "adguard-agent",
-      "args": ["--session", "default", "--workspace", "/tmp/adguard-workspace"]
+      "command": "npx",
+      "args": [
+        "-y",
+        "adguard-agent",
+        "--session",
+        "default",
+        "--workspace",
+        "/tmp/adguard-workspace"
+      ]
     }
   }
 }
 ```
 
-Start a new client session and ask the client to call `adguard_status`
-with an empty object. The first tool request starts one worker container
-and returns the extension status as JSON.
+If you installed the CLI globally, use `"command": "adguard-agent"` and
+keep the same option values in `"args"`.
 
-When you finish, ask the client to call `browser_close` with an empty
-object to flush the profile and stop the container.
+Start a new client session. The client discovers the Playwright browser
+tools and fifteen `adguard_*` tools. Use the server with direct tool calls
+or natural-language requests:
+
+- Call `adguard_status` with `{}` to check the extension state. This
+  first tool request starts one worker container with Chromium and the
+  AdGuard extension.
+- Use the Playwright browser tools to open pages, inspect content, run
+  interactions, and save screenshots to the workspace. Automatically named
+  output files go to `.adguard-agent-mcp` in the workspace.
+- Call `adguard_get_settings`, `adguard_get_filters`, or
+  `adguard_get_user_rules` to inspect the current AdGuard state.
+- Call `adguard_set_protection`, `adguard_set_filter_enabled`,
+  `adguard_add_user_rules`, or `adguard_set_allowlist` to change AdGuard
+  state. A change applies to the shared Chromium session.
+- Add `--persistent` to `"args"` to keep browser and extension state in
+  a persistent profile across session restarts.
+
+When you finish, ask the client to call `browser_close` with `{}`. This
+flushes the profile and stops the session container. The host process
+exits without stopping the container.
+
+You can also manage sessions from a terminal:
+
+```bash
+npx -y adguard-agent list --workspace /tmp/adguard-workspace
+npx -y adguard-agent close -s default --workspace /tmp/adguard-workspace
+npx -y adguard-agent close-all --workspace /tmp/adguard-workspace
+```
 
 ## Documentation
 

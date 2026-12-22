@@ -82,10 +82,12 @@ or times out returns `[outcome_unknown]`; the host does not replay it.
 
 The worker creates a `@playwright/mcp` connection in-process with an
 in-memory transport. It passes the shared browser context getter and
-configures the output directory as `/work`. The bridge lists Playwright
-tools, hides `browser_run_code_unsafe` and `webmcp_*`, and forwards other
-tool calls. The host applies the same hidden-tool filter as a second
-boundary.
+uses `/work` as the working directory. The bridge creates
+`/work/.adguard-agent-mcp` with a `.gitignore` and configures it as the
+output directory for automatically named files. Explicit file names
+resolve from `/work`. The bridge lists Playwright tools, hides
+`browser_run_code_unsafe` and `webmcp_*`, and forwards other tool calls.
+The host applies the same hidden-tool filter as a second boundary.
 
 ## AdGuard bridge and durability
 

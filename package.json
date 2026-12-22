@@ -18,6 +18,13 @@
   },
   "files": [
     "dist",
+    "src",
+    "Dockerfile",
+    "Dockerfile.dockerignore",
+    "docker-context/pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "tsconfig.json",
+    "tsconfig.build.json",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
@@ -41,7 +48,7 @@
     "qa:run": "pnpm --filter @adguard-agent/qa bdd:run",
     "qa:mcp": "node qa/scripts/mcp-call.ts",
     "qa:fixtures": "node qa/scripts/fixture-server.ts",
-    "prepack": "pnpm build",
+    "prepack": "pnpm build && node -e \"const fs=require('node:fs'); fs.mkdirSync('docker-context',{recursive:true}); fs.copyFileSync('pnpm-lock.yaml','docker-context/pnpm-lock.yaml');\"",
     "prepublishOnly": "pnpm check",
     "test:integration": "pnpm build && docker build -t adguard-agent-browser:latest . && vitest run test/integration --config vitest.integration.config.ts"
   },

@@ -7,6 +7,7 @@ use `node dist/cli.js` or link the package with `pnpm link --global`.
 
 ```text
 adguard-agent [options]
+adguard-agent prepare [--image <ref>] [--chrome-version <version>] [--adguard-version <version>]
 adguard-agent list [--all] [--workspace <dir>]
 adguard-agent close [-s <name>] [--workspace <dir>]
 adguard-agent close-all [--workspace <dir>]
@@ -22,6 +23,7 @@ diagnostics go to stderr.
 | Command        | Behavior                                                                                               |
 | -------------- | ------------------------------------------------------------------------------------------------------ |
 | _(none)_       | Starts the stdio MCP server. The first tools request starts or attaches to the session container.      |
+| `prepare`      | Builds the worker image from the package build context.                                                |
 | `list`         | Prints running managed sessions for the workspace. With `--all`, prints sessions from every workspace. |
 | `close`        | Stops and removes one managed session container. Returns exit code 1 when the session is not running.  |
 | `close-all`    | Stops and removes every managed session container in the workspace. Other workspaces are not touched.  |
@@ -46,16 +48,39 @@ Long options that take a value accept both `--option value` and
 `--option=value`. Short options and `--add-host` accept a separated
 value only.
 
-| Option                   | Environment variable                   | Default                        | Applies to                |
-| ------------------------ | -------------------------------------- | ------------------------------ | ------------------------- |
-| `-s`, `--session <name>` | `ADGUARD_AGENT_SESSION`                | `default`                      | serve, close, delete-data |
-| `--workspace <dir>`      | `ADGUARD_AGENT_WORKSPACE`              | current directory              | all commands              |
-| `--persistent`           | `ADGUARD_AGENT_PERSISTENT=1` or `true` | temporary                      | serve                     |
-| `--image <ref>`          | `ADGUARD_AGENT_IMAGE`                  | `adguard-agent-browser:latest` | serve                     |
-| `--add-host <host:ip>`   | none                                   | none; repeatable               | serve                     |
-| `--all`                  | none                                   | off                            | list                      |
+| Option                    | Environment variable                   | Default                          | Applies to                |
+| ------------------------- | -------------------------------------- | -------------------------------- | ------------------------- |
+| `-s`, `--session <name>`  | `ADGUARD_AGENT_SESSION`                | `default`                        | serve, close, delete-data |
+| `--workspace <dir>`       | `ADGUARD_AGENT_WORKSPACE`              | current directory                | all except prepare        |
+| `--persistent`            | `ADGUARD_AGENT_PERSISTENT=1` or `true` | temporary                        | serve                     |
+| `--image <ref>`           | `ADGUARD_AGENT_IMAGE`                  | `adguard-agent-browser:latest`   | serve, prepare            |
+| `--add-host <host:ip>`    | none                                   | none; repeatable                 | serve                     |
+| `--adguard-version <ver>` | none                                   | latest AdGuard release           | prepare                   |
+| `--adguard-sha256 <hash>` | none                                   | calculated checksum              | prepare                   |
+| `--chrome-version <ver>`  | none                                   | latest stable Chrome for Testing | prepare                   |
+| `--all`                   | none                                   | off                              | list                      |
 
 Explicit flags win over environment variables.
+
+## Prepare the worker image
+
+`prepare` builds the worker image with `docker build` from the package
+build context. The Docker endpoint must be a local Unix socket.
+
+```bash
+npx -y adguard-agent prepare
+npx -y adguard-agent prepare --image custom-worker:v1 \
+  --chrome-version 143.0.7499.40 --adguard-version 5.6.3
+```
+
+The default image is `adguard-agent-browser:latest`. When you omit
+`--adguard-version`, the command selects the latest AdGuard Browser
+Extension release. When you omit `--chrome-version`, it selects the
+latest stable Chrome for Testing version. The command downloads the
+AdGuard release archive to calculate its SHA-256 checksum unless you
+provide `--adguard-sha256` with `--adguard-version`. `--chrome-version`
+accepts a Chrome for Testing version with four numeric parts. The
+version must be available for the Docker host architecture.
 
 Session names must match `[A-Za-z0-9._-]{1,64}`. The workspace must exist,
 be a directory, and be readable and writable. The CLI resolves its real
@@ -79,5 +104,6 @@ address or `host-gateway`.
 ## Related documents
 
 - [Configuration reference](configuration.md)
+- [Release and publish](../guides/release.md)
 - [Manage sessions and persistent profiles](../guides/manage-sessions.md)
 - [About sessions and persistence](../explanation/session-lifecycle.md)

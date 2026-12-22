@@ -15,7 +15,7 @@ Scenario: A missing worker image fails with docker_unavailable and build guidanc
   Then the result is an error with `isError: true`
   And the text starts with `[docker_unavailable]`
   And the text names `adguard-agent-missing-image:qa-manual`
-  And the text contains `docker build -t adguard-agent-missing-image:qa-manual .`
+  And the text contains `npx adguard-agent prepare --image adguard-agent-missing-image:qa-manual`
   And no managed container was started for session "qa-validation-1"
 
 @TC-VALIDATION-2

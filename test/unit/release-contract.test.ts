@@ -38,7 +38,11 @@ describe('release contract', () => {
       'fifteen',
       'adguard_*',
       'npm install -g adguard-agent',
-      'docker build -t adguard-agent-browser:latest .',
+      'npx',
+      'npx -y adguard-agent prepare',
+      '--chrome-version',
+      '--adguard-version',
+      '"command": "npx"',
       '"command": "adguard-agent"',
       '/tmp/adguard-workspace',
       'adguard_status',
@@ -111,12 +115,38 @@ describe('release contract', () => {
     expect(runtimeStage).toContain('chmod 0777 /data');
     expect(runtimeStage).not.toMatch(/COPY[^\n]*\/opt\/adguard\/.*LICENSE/);
     expect(runtimeStage).not.toMatch(/COPY[^\n]*\/opt\/adguard\/.*THIRD_PARTY_NOTICES/);
+    expect(runtimeStage).toContain('ARG ADGUARD_VERSION');
+    expect(runtimeStage).toContain('ARG ADGUARD_SHA256');
+    expect(runtimeStage).toContain('ARG CHROME_VERSION');
+    expect(runtimeStage).toContain('ADGUARD_CHROME_EXECUTABLE_PATH=/opt/chrome-for-testing');
     const extensionStage = dockerfile.slice(dockerfile.indexOf('FROM base AS extension'));
+    expect(extensionStage).toContain('ARG ADGUARD_VERSION');
+    expect(extensionStage).toContain('ARG ADGUARD_SHA256');
     const checksumIndex = extensionStage.indexOf('sha256sum -c -');
     const unzipIndex = extensionStage.indexOf('unzip -q');
     expect(checksumIndex).toBeGreaterThanOrEqual(0);
     expect(unzipIndex).toBeGreaterThan(checksumIndex);
     expect(extensionStage).toContain(ARCHIVE_SHA256);
+  });
+
+  it('npm package includes the worker image build context for prepare', () => {
+    const pkg = JSON.parse(readRepoFile('package.json')) as {
+      files: string[];
+      scripts: Record<string, string>;
+    };
+    for (const entry of [
+      'dist',
+      'src',
+      'Dockerfile',
+      'Dockerfile.dockerignore',
+      'docker-context/pnpm-lock.yaml',
+      'pnpm-workspace.yaml',
+      'tsconfig.json',
+      'tsconfig.build.json',
+    ]) {
+      expect(pkg.files).toContain(entry);
+    }
+    expect(pkg.scripts.prepack).toContain('docker-context/pnpm-lock.yaml');
   });
 
   it('integration test script uses serialized Vitest configuration with Docker timeouts', async () => {

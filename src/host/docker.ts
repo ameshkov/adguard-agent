@@ -8,6 +8,7 @@ const DOCKER_STOP_COMMAND_TIMEOUT_MS = 30_000;
 const DOCKER_PS_TIMEOUT_MS = 20_000;
 const CONTAINER_REMOVAL_WAIT_MS = 5_000;
 const CONTAINER_REMOVAL_POLL_INTERVAL_MS = 250;
+const DOCKER_BUILD_TIMEOUT_MS = 30 * 60 * 1000;
 
 /**
  * @internal Exported for tests only; not part of the public module API.
@@ -100,8 +101,17 @@ interface WaitForContainerRemovalOptions {
   now?: () => number;
 }
 
+interface BuildWorkerImageSpec {
+  imageRef: string;
+  contextDir: string;
+  adguardVersion: string;
+  adguardSha256: string;
+  chromeVersion?: string;
+}
+
 export interface DockerAdapter {
   assertLocalEndpoint(): Promise<void>;
+  buildImage(spec: BuildWorkerImageSpec): Promise<void>;
   resolveImageId(imageRef: string): Promise<string>;
   inspectContainer(name: string): Promise<ContainerInfo | null>;
   runSessionContainer(spec: RunSessionContainerSpec, token: string): Promise<string>;
@@ -442,16 +452,15 @@ export function createDockerAdapter(deps: DockerAdapterDeps = {}): DockerAdapter
               '[docker_unavailable]',
               'Worker image ' +
                 imageRef +
-                ' is not available locally. Load that image into the local Docker daemon and try again.',
+                ' is not available locally. Load that image into the local Docker daemon and try again. To build the default local worker image, run: npx adguard-agent prepare',
             );
           }
           throw new ToolFailureError(
             '[docker_unavailable]',
             'Worker image ' +
               imageRef +
-              ' is missing. Build it from the AdGuard Agent source checkout with: docker build -t ' +
-              imageRef +
-              ' .',
+              ' is missing. Build it with: npx adguard-agent prepare --image ' +
+              imageRef,
           );
         }
         throw mapDockerError(error, args, DOCKER_COMMAND_TIMEOUT_MS);
@@ -464,6 +473,27 @@ export function createDockerAdapter(deps: DockerAdapterDeps = {}): DockerAdapter
           '[docker_unavailable]',
           'docker image inspect returned an invalid image ID for ' + imageRef + ': ' + message,
         );
+      }
+    },
+
+    async buildImage(spec: BuildWorkerImageSpec): Promise<void> {
+      const args = [
+        'build',
+        '--tag',
+        spec.imageRef,
+        '--build-arg',
+        'ADGUARD_VERSION=' + spec.adguardVersion,
+        '--build-arg',
+        'ADGUARD_SHA256=' + spec.adguardSha256,
+      ];
+      if (spec.chromeVersion !== undefined) {
+        args.push('--build-arg', 'CHROME_VERSION=' + spec.chromeVersion);
+      }
+      args.push(spec.contextDir);
+      try {
+        await invoke(args, undefined, DOCKER_BUILD_TIMEOUT_MS);
+      } catch (error) {
+        throw mapDockerError(error, args, DOCKER_BUILD_TIMEOUT_MS);
       }
     },
 

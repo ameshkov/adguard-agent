@@ -80,7 +80,7 @@ describe('workspace file containment', () => {
     await closePortForwarders();
   });
 
-  it('uploads a file from /work and writes screenshots and evaluation output under /work', async () => {
+  it('uploads a file from /work and writes explicit files under /work and automatic output under /work/.adguard-agent-mcp', async () => {
     const fixture = await startFixtureServer();
     fixtures.push(fixture);
     const workspace = newWorkspace();
@@ -125,10 +125,18 @@ describe('workspace file containment', () => {
     });
     expectToolSuccess(evalFile, 'evaluate to file');
 
+    const automaticShot = await host.callTool('browser_take_screenshot', { type: 'png' });
+    expectToolSuccess(automaticShot, 'automatic screenshot');
+
     expect(existsSync(path.join(workspace, 'upload.txt'))).toBe(true);
     expect(existsSync(path.join(workspace, 'inside-relative.png'))).toBe(true);
     expect(existsSync(path.join(workspace, 'inside-absolute.png'))).toBe(true);
     expect(existsSync(path.join(workspace, 'inside-eval.json'))).toBe(true);
+    const outputDir = path.join(workspace, '.adguard-agent-mcp');
+    expect(existsSync(path.join(outputDir, '.gitignore'))).toBe(true);
+    expect(
+      readdirSync(outputDir).some((name) => name.startsWith('page-') && name.endsWith('.png')),
+    ).toBe(true);
   }, 240_000);
 
   it('rejects file uploads outside work through absolute paths, parent traversal, and symlinks', async () => {

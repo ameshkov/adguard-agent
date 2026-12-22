@@ -28,7 +28,8 @@ adguard-agent/
 | `src/shared/types.ts`              | Shared protocol constants, tool result types, error prefixes, and the reconciliation map.        |
 | `src/host/server.ts`               | Stdio MCP server, hidden tool filtering, cancellation, `browser_close` recovery, and shutdown.   |
 | `src/host/attach.ts`               | Container reuse, creation, identity checks, worker health checks, and startup cleanup.           |
-| `src/host/docker.ts`               | Docker CLI adapter, endpoint and image validation, token redaction.                              |
+| `src/host/docker.ts`               | Docker CLI adapter, endpoint and image validation, image builds, token redaction.                |
+| `src/host/prepare.ts`              | Worker image preparation, AdGuard checksum resolution, and package build context resolution.     |
 | `src/host/worker-client.ts`        | Worker HTTP MCP client, health polling, protocol checks, and error mapping.                      |
 | `src/host/session.ts`              | Deterministic container and volume names, labels, and inspect parsing.                           |
 | `src/worker/main.ts`               | Worker HTTP server, bearer authentication, HTTP MCP sessions, runtime directories, and shutdown. |

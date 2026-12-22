@@ -59,9 +59,9 @@ The plans are worthless against a stale or unprepared environment.
 Check before executing anything:
 
 1. **Build the current host and worker.** Run `pnpm build` and
-   `docker build -t adguard-agent-browser:latest .` from the repository
-   root. The MCP helper starts `dist/cli.js`; an image built before the
-   change under test tells you nothing about current code.
+   `node dist/cli.js prepare` from the repository root. The MCP helper
+   starts `dist/cli.js`; an image built before the change under test
+   tells you nothing about current code.
 2. **Is Docker reachable?** Confirm `docker info` works and the worker
    image exists (`docker image inspect adguard-agent-browser:latest`).
    In a macOS sandbox VM the engine runs on the host; the runner bridges

@@ -10,8 +10,10 @@ start with a prefix from the [error reference](errors.md).
 `browser_run_code_unsafe` and every `webmcp_*` tool are hidden from tool
 listing and rejected with `[invalid_input]` when called directly. The
 worker runs the Playwright MCP connection in-process with a shared
-browser context, `isolated: false`, `outputDir: /work`, and WebMCP
-disabled.
+browser context, `isolated: false`, workspace root `/work`, and WebMCP
+disabled. The bridge creates `/work/.adguard-agent-mcp` with a
+`.gitignore`. Playwright MCP writes automatically named files there and
+resolves explicit file names from `/work`.
 
 `browser_close` is handled by the host. It sends the close call to the
 worker, stops the attached container by its pinned ID, waits for removal,

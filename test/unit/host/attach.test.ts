@@ -52,6 +52,7 @@ function makeFakeWorkerClient() {
 
 function inertDockerMethods() {
   return {
+    buildImage: vi.fn(async () => undefined),
     listManagedContainers: vi.fn(async () => []),
     stopContainer: vi.fn(async () => ({ forced: false })),
     forceRemoveContainer: vi.fn(async () => undefined),

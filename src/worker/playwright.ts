@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -13,14 +15,37 @@ export const IN_PROCESS_REQUEST_TIMEOUT_MS = 240_000;
 /**
  * @internal Exported for tests only; not part of the public module API.
  */
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
+export const PLAYWRIGHT_OUTPUT_DIR_NAME = '.adguard-agent-mcp';
+
+/**
+ * @internal Exported for tests only; not part of the public module API.
+ */
 export const PLAYWRIGHT_MCP_CONFIG: NonNullable<Parameters<typeof createConnection>[0]> = {
   browser: { isolated: false },
   capabilities: ['storage'],
   ignoreRoots: true,
-  outputDir: '/work',
+  outputDir: '/work/' + PLAYWRIGHT_OUTPUT_DIR_NAME,
   webmcp: false,
   allowUnrestrictedFileAccess: false,
 };
+
+function preparePlaywrightOutputDir(workspaceDir: string, outputDir: string): void {
+  if (!existsSync(workspaceDir)) {
+    return;
+  }
+  mkdirSync(outputDir, { recursive: true });
+  const gitignorePath = path.join(outputDir, '.gitignore');
+  try {
+    writeFileSync(gitignorePath, '*\n', { flag: 'wx' });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+      throw error;
+    }
+  }
+}
 
 export function isHiddenPlaywrightTool(name: string): boolean {
   return name === 'browser_run_code_unsafe' || name.startsWith('webmcp_');
@@ -57,10 +82,12 @@ export async function createPlaywrightBridge(
   options: PlaywrightBridgeOptions,
 ): Promise<PlaywrightBridge> {
   const workspaceDir = options.workspaceDir ?? '/work';
+  const outputDir = path.join(workspaceDir, PLAYWRIGHT_OUTPUT_DIR_NAME);
+  preparePlaywrightOutputDir(workspaceDir, outputDir);
   process.chdir(workspaceDir);
   const factory: PlaywrightConnectionFactory =
     options.createConnection ?? ((config, getContext) => createConnection(config, getContext));
-  const server = await factory(PLAYWRIGHT_MCP_CONFIG, options.getContext);
+  const server = await factory({ ...PLAYWRIGHT_MCP_CONFIG, outputDir }, options.getContext);
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'adguard-agent-worker', version: PACKAGE_VERSION });
   await server.connect(serverTransport);

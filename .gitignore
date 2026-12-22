@@ -3,3 +3,4 @@ node_modules/
 dist/
 .integration-workspace-*
 qa/output/
+docker-context/

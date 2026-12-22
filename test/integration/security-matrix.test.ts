@@ -182,8 +182,7 @@ describe('security and failure matrix', () => {
     const result = await host.callTool('adguard_status', {});
     const text = expectToolError(result, '[docker_unavailable]');
     expect(text).toContain(imageRef);
-    expect(text).toContain('AdGuard Agent source checkout');
-    expect(text).toContain('docker build -t ' + imageRef);
+    expect(text).toContain('npx adguard-agent prepare --image ' + imageRef);
     expect(await listManagedContainers(sessionName)).toEqual([]);
     const lines = host.stdoutLines.filter((line) => line.length > 0);
     expect(lines.length).toBeGreaterThan(0);

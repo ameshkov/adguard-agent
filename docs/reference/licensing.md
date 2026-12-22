@@ -10,7 +10,7 @@ The AdGuard Browser Extension is licensed under GPL-3.0. The worker image convey
 
 Written offer: the complete corresponding source code for the unmodified AdGuard Browser Extension v5.6.3 is available at https://github.com/AdguardTeam/AdguardBrowserExtension/tree/v5.6.3. For any recipient of this image, the corresponding source is available from that source URL for at least three years from the date of distribution.
 
-Playwright and Playwright MCP are Apache-2.0. Chromium uses its own open-source license.
+Playwright and Playwright MCP are Apache-2.0. Chromium uses its own open-source license. The default worker image contains Playwright Chromium at `/ms-playwright`. A `prepare` build with `--chrome-version` contains Chrome for Testing under `/opt/chrome-for-testing`.
 
 The worker image contains `/app/LICENSE` and `/app/THIRD_PARTY_NOTICES.md`. See `THIRD_PARTY_NOTICES.md` for the full third-party notices.
 

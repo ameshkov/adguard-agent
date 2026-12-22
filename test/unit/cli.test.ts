@@ -31,6 +31,7 @@ function captureStream(): { stream: Writable; text: () => string } {
 function makeFakeDocker(overrides: Partial<Record<keyof DockerAdapter, unknown>> = {}) {
   return {
     assertLocalEndpoint: vi.fn(async () => undefined),
+    buildImage: vi.fn(async () => undefined),
     resolveImageId: vi.fn(async () => 'sha256:' + 'a'.repeat(64)),
     inspectContainer: vi.fn(async () => null as ContainerInfo | null),
     runSessionContainer: vi.fn(async () => 'container-id'),
@@ -208,6 +209,53 @@ describe('cli', () => {
     }
   });
 
+  it('parseCliArgs parses prepare defaults and image, Chrome, AdGuard, and checksum options', () => {
+    expect(parseCliArgs(['prepare'], {}, workspace)).toEqual({
+      kind: 'prepare',
+      imageRef: 'adguard-agent-browser:latest',
+    });
+    expect(
+      parseCliArgs(
+        [
+          'prepare',
+          '--image=custom:tag',
+          '--adguard-version',
+          'v5.7.0',
+          '--chrome-version',
+          '143.0.7499.40',
+          '--adguard-sha256=' + 'a'.repeat(64),
+        ],
+        { ADGUARD_AGENT_IMAGE: 'env-image:tag' },
+        workspace,
+      ),
+    ).toEqual({
+      kind: 'prepare',
+      imageRef: 'custom:tag',
+      adguardVersion: 'v5.7.0',
+      chromeVersion: '143.0.7499.40',
+      adguardSha256: 'a'.repeat(64),
+    });
+    expect(
+      parseCliArgs(['prepare'], { ADGUARD_AGENT_IMAGE: 'env-image:tag' }, workspace),
+    ).toMatchObject({ imageRef: 'env-image:tag' });
+  });
+
+  it('parseCliArgs rejects prepare-inapplicable flags and prepare-only flags on other commands', () => {
+    const invalid = [
+      ['prepare', '-s', 'sess'],
+      ['prepare', '--workspace', '/ws'],
+      ['prepare', '--persistent'],
+      ['prepare', '--add-host', 'h:1.2.3.4'],
+      ['prepare', '--all'],
+      ['list', '--adguard-version', '5.6.3'],
+      ['list', '--chrome-version', '143.0.7499.40'],
+      ['close', '--adguard-sha256', 'a'.repeat(64)],
+    ];
+    for (const argv of invalid) {
+      expect(() => parseCliArgs(argv, {}, workspace)).toThrowError(CliUsageError);
+    }
+  });
+
   it('parseCliArgs rejects unknown flags, misplaced commands, and positional arguments', () => {
     const cases = [
       ['--unknown'],
@@ -371,6 +419,67 @@ describe('cli', () => {
     ).toThrowError(CliUsageError);
   });
 
+  it('runCli prepare builds the requested worker image and validates prepare options', async () => {
+    writeFileSync(path.join(root, 'Dockerfile'), 'FROM scratch\n');
+    writeFileSync(path.join(root, 'pnpm-lock.yaml'), 'lockfileVersion: 9\n');
+    const { docker, methods } = makeCliDocker();
+    const deps: CliDeps = { docker, hostIdentity: cliHostIdentity, packageRoot: root };
+    const stdout = captureStream();
+    const stderr = captureStream();
+    const code = await runCli(
+      [
+        'prepare',
+        '--image',
+        'custom:tag',
+        '--adguard-version',
+        'v5.7.0',
+        '--chrome-version',
+        '143.0.7499.40',
+        '--adguard-sha256',
+        'A'.repeat(64),
+      ],
+      {},
+      workspace,
+      { stdout: stdout.stream, stderr: stderr.stream },
+      deps,
+    );
+    expect(code).toBe(0);
+    expect(stderr.text()).toBe('');
+    expect(methods.assertLocalEndpoint).toHaveBeenCalledTimes(1);
+    expect(methods.buildImage).toHaveBeenCalledWith({
+      imageRef: 'custom:tag',
+      contextDir: root,
+      adguardVersion: '5.7.0',
+      adguardSha256: 'a'.repeat(64),
+      chromeVersion: '143.0.7499.40',
+    });
+    expect(stdout.text()).toContain('Building worker image custom:tag...');
+    expect(stdout.text()).toContain('Worker image custom:tag is ready.');
+
+    for (const [argv, pattern] of [
+      [['prepare', '--image', 'bad image!!'], /Invalid image reference/],
+      [['prepare', '--adguard-version', 'bad'], /Invalid AdGuard version/],
+      [['prepare', '--chrome-version', '143'], /Invalid Chrome version/],
+      [
+        ['prepare', '--adguard-version', '5.6.3', '--adguard-sha256', 'abc'],
+        /Invalid AdGuard archive SHA-256/,
+      ],
+      [['prepare', '--adguard-sha256', 'a'.repeat(64)], /requires --adguard-version/],
+    ] as Array<[string[], RegExp]>) {
+      const error = captureStream();
+      const invalidCode = await runCli(
+        argv,
+        {},
+        workspace,
+        { stdout: captureStream().stream, stderr: error.stream },
+        deps,
+      );
+      expect(invalidCode).toBe(1);
+      expect(error.text()).toMatch(pattern);
+      expect(methods.buildImage).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it('runCli writes invalid-argument errors to stderr and returns exit code 1', async () => {
     expect(typeof main).toBe('function');
     const stdout = captureStream();
@@ -391,6 +500,9 @@ describe('cli', () => {
     });
     expect(helpCode).toBe(0);
     expect(helpOut.text()).toContain('--session');
+    expect(helpOut.text()).toContain('adguard-agent prepare');
+    expect(helpOut.text()).toContain('--chrome-version');
+    expect(helpOut.text()).toContain('--adguard-version');
     expect(helpErr.text()).toBe('');
   });
 

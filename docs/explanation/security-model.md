@@ -41,7 +41,8 @@ containers.
 ## Filesystem and browser containment
 
 The host bind-mounts the selected workspace at `/work`. The Playwright
-configuration sets the output directory to `/work` and disables
+configuration uses `/work` as the workspace root, configures
+`/work/.adguard-agent-mcp` as the output directory, and disables
 unrestricted file access. The Playwright file guard rejects uploads,
 screenshots, and evaluation output outside `/work`, including absolute
 paths, parent traversal, and symlinks that escape the workspace. File

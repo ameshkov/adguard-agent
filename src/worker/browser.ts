@@ -34,6 +34,7 @@ export interface BrowserManagerOptions {
     options: {
       headless: boolean;
       channel: 'chromium';
+      executablePath?: string;
       args: string[];
       handleSIGTERM: boolean;
       handleSIGINT: boolean;
@@ -53,6 +54,13 @@ export interface BrowserManager {
 const EXTENSION_SERVICE_WORKER_URL = /^chrome-extension:\/\/([^/]+)\/pages\/background\.js$/;
 const CHROME_COMPAT_USER_AGENT =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+
+function customChromeExecutablePath(): string | undefined {
+  const candidate = process.env.ADGUARD_CHROME_EXECUTABLE_PATH;
+  return candidate !== undefined && candidate.length > 0 && existsSync(candidate)
+    ? candidate
+    : undefined;
+}
 
 function extensionIdForPath(extensionDir: string): string {
   const hash = createHash('sha256').update(extensionDir).digest('hex').slice(0, 32);
@@ -213,6 +221,7 @@ export function createBrowserManager(options: BrowserManagerOptions = {}): Brows
       launchOptions: {
         headless: boolean;
         channel: 'chromium';
+        executablePath?: string;
         args: string[];
         handleSIGTERM: boolean;
         handleSIGINT: boolean;
@@ -220,8 +229,10 @@ export function createBrowserManager(options: BrowserManagerOptions = {}): Brows
       },
     ) => {
       prepareExtensionProfile(userDataDir, extensionDir);
+      const executablePath = customChromeExecutablePath();
       return chromium.launchPersistentContext(userDataDir, {
         ...launchOptions,
+        ...(executablePath !== undefined ? { executablePath } : {}),
         args: [...launchOptions.args, '--user-agent=' + CHROME_COMPAT_USER_AGENT],
       });
     });
@@ -297,9 +308,11 @@ export function createBrowserManager(options: BrowserManagerOptions = {}): Brows
         }
       }
       log('AdGuard Agent worker: launching Chromium');
+      const executablePath = customChromeExecutablePath();
       launched = await launch(profileDir, {
         headless: true,
         channel: 'chromium',
+        ...(executablePath !== undefined ? { executablePath } : {}),
         args: [
           '--disable-extensions-except=' + extensionDir,
           '--load-extension=' + extensionDir,

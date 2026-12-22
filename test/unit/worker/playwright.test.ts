@@ -1,3 +1,6 @@
+import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserContext } from 'playwright';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -11,6 +14,7 @@ import {
 import {
   IN_PROCESS_REQUEST_TIMEOUT_MS,
   PLAYWRIGHT_MCP_CONFIG,
+  PLAYWRIGHT_OUTPUT_DIR_NAME,
   createPlaywrightBridge,
   filterPlaywrightTools,
   isHiddenPlaywrightTool,
@@ -104,12 +108,38 @@ describe('Playwright bridge', () => {
       browser: { isolated: false },
       capabilities: ['storage'],
       ignoreRoots: true,
-      outputDir: '/work',
+      outputDir: '/work/.adguard-agent-mcp',
       webmcp: false,
       allowUnrestrictedFileAccess: false,
     });
     expect(PLAYWRIGHT_MCP_CONFIG).toEqual(capturedConfig);
     expect(capturedGetter).toBe(getContext);
+  });
+
+  it('creates the .adguard-agent-mcp output directory and its .gitignore in the workspace', async () => {
+    const workspace = mkdtempSync(path.join(realpathSync(tmpdir()), 'adguard-agent-playwright-'));
+    try {
+      vi.spyOn(process, 'chdir').mockImplementation(() => undefined);
+      const context = {} as BrowserContext;
+      const getContext = vi.fn(async () => context);
+      const fake = makeFakeServer({});
+      let capturedOutputDir: string | undefined;
+      const createConnection = vi.fn(async (config: unknown) => {
+        capturedOutputDir = (config as { outputDir?: string }).outputDir;
+        return fake.server;
+      });
+      const bridge = await createPlaywrightBridge({
+        getContext,
+        workspaceDir: workspace,
+        createConnection: createConnection as never,
+      });
+      bridges.push(bridge);
+      const outputDir = path.join(workspace, PLAYWRIGHT_OUTPUT_DIR_NAME);
+      expect(capturedOutputDir).toBe(outputDir);
+      expect(readFileSync(path.join(outputDir, '.gitignore'), 'utf8')).toBe('*\n');
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+    }
   });
 
   it('getContext is requested only when a browser tool executes', async () => {

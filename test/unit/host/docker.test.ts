@@ -115,7 +115,9 @@ describe('host docker adapter', () => {
     } catch (error) {
       expect(error).toMatchObject({ prefix: '[docker_unavailable]' });
       expect((error as Error).message).toContain('adguard-agent-browser:latest');
-      expect((error as Error).message).toMatch(/build.*AdGuard Agent source checkout/i);
+      expect((error as Error).message).toContain(
+        'npx adguard-agent prepare --image adguard-agent-browser:latest',
+      );
     }
 
     const digest = 'adguard-agent-browser@sha256:' + 'c'.repeat(64);
@@ -134,7 +136,69 @@ describe('host docker adapter', () => {
       expect(error).toMatchObject({ prefix: '[docker_unavailable]' });
       expect((error as Error).message).toContain(digest);
       expect((error as Error).message).toMatch(/load that image/i);
+      expect((error as Error).message).toContain('npx adguard-agent prepare');
     }
+  });
+
+  it('buildImage passes image, extension version, checksum, optional Chrome version, and context directory to docker build', async () => {
+    const runner = new FakeRunner(async () => ({ stdout: '', stderr: '' }));
+    const adapter = createDockerAdapter({ runner, env: {} });
+
+    await adapter.buildImage({
+      imageRef: 'custom-image:v1',
+      contextDir: '/tmp/build-context',
+      adguardVersion: '5.6.3',
+      adguardSha256: 'a'.repeat(64),
+    });
+    expect(runner.calls[0]!.args).toEqual([
+      'build',
+      '--tag',
+      'custom-image:v1',
+      '--build-arg',
+      'ADGUARD_VERSION=5.6.3',
+      '--build-arg',
+      'ADGUARD_SHA256=' + 'a'.repeat(64),
+      '/tmp/build-context',
+    ]);
+    expect(runner.calls[0]!.options?.timeoutMs).toBe(30 * 60 * 1000);
+
+    await adapter.buildImage({
+      imageRef: 'custom-image:v2',
+      contextDir: '/tmp/build-context',
+      adguardVersion: '5.7.0',
+      adguardSha256: 'b'.repeat(64),
+      chromeVersion: '143.0.7499.40',
+    });
+    expect(runner.calls[1]!.args).toEqual([
+      'build',
+      '--tag',
+      'custom-image:v2',
+      '--build-arg',
+      'ADGUARD_VERSION=5.7.0',
+      '--build-arg',
+      'ADGUARD_SHA256=' + 'b'.repeat(64),
+      '--build-arg',
+      'CHROME_VERSION=143.0.7499.40',
+      '/tmp/build-context',
+    ]);
+  });
+
+  it('buildImage maps Docker build failures to docker_unavailable without leaking tokens', async () => {
+    const runner = new FakeRunner(async () => {
+      throw new DockerCommandError('docker build failed', {
+        exitCode: 1,
+        stderr: 'Error response from daemon: failed to solve',
+      });
+    });
+    const adapter = createDockerAdapter({ runner, env: {} });
+    await expect(
+      adapter.buildImage({
+        imageRef: 'custom-image:v1',
+        contextDir: '/tmp/build-context',
+        adguardVersion: '5.6.3',
+        adguardSha256: 'a'.repeat(64),
+      }),
+    ).rejects.toMatchObject({ prefix: '[docker_unavailable]' });
   });
 
   it('runSessionContainer emits exact temporary-session arguments', async () => {

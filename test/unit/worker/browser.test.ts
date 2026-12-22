@@ -189,6 +189,36 @@ describe('BrowserManager', () => {
     expect(launch).toHaveBeenCalledTimes(1);
   });
 
+  it('ensureReady passes ADGUARD_CHROME_EXECUTABLE_PATH to Playwright when the executable exists', async () => {
+    const root = makeRoot();
+    roots.push(root);
+    const executable = path.join(root, 'chrome');
+    writeFileSync(executable, '#!/bin/sh\nexit 0\n');
+    const previous = process.env.ADGUARD_CHROME_EXECUTABLE_PATH;
+    process.env.ADGUARD_CHROME_EXECUTABLE_PATH = executable;
+    const fake = makeFakeContext({
+      existingWorkers: ['chrome-extension://customchrome/pages/background.js'],
+    });
+    const launchSpy = vi.spyOn(chromium, 'launchPersistentContext').mockResolvedValue(fake.context);
+    try {
+      const manager = createBrowserManager({
+        profileDir: '/tmp/test-profile',
+        sleep: async () => undefined,
+        now: () => 0,
+      });
+      await manager.ensureReady();
+      expect(launchSpy).toHaveBeenCalledTimes(1);
+      expect(launchSpy.mock.calls[0]![1]).toMatchObject({ executablePath: executable });
+    } finally {
+      if (previous === undefined) {
+        delete process.env.ADGUARD_CHROME_EXECUTABLE_PATH;
+      } else {
+        process.env.ADGUARD_CHROME_EXECUTABLE_PATH = previous;
+      }
+      launchSpy.mockRestore();
+    }
+  });
+
   it('BrowserManager logs launch, readiness, and startup failure events without token or tool arguments', async () => {
     const successLines: string[] = [];
     const successContext = makeFakeContext({

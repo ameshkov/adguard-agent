@@ -7,32 +7,37 @@ the session.
 
 ## Prerequisites
 
-- Node.js 26 and pnpm 11.25.0.
+- Node.js 26.
 - Docker CLI with a reachable local Unix-socket Docker daemon.
 - An MCP client that supports stdio MCP servers.
 - Network access to build the worker image.
 
-## Step 1: Build the host CLI and worker image
+## Step 1: Build the worker image
 
-Run these commands from the repository root:
-
-```bash
-pnpm install --frozen-lockfile
-pnpm build
-docker build -t adguard-agent-browser:latest .
-pnpm link --global
-```
-
-The first three commands install dependencies, compile the host CLI to
-`dist/`, and build the worker image. The last command makes the
-`adguard-agent` command available. Verify it with:
+Run this command to build the default worker image:
 
 ```bash
-adguard-agent --help
+npx -y adguard-agent prepare
 ```
 
-The command prints the CLI usage. If it fails, check the
-[local development guide](../guides/develop-locally.md).
+The command resolves the latest AdGuard Browser Extension release and
+the latest stable Chrome for Testing version, then builds
+`adguard-agent-browser:latest`. To select versions, pass
+`--chrome-version` or `--adguard-version`. For example:
+
+```bash
+npx -y adguard-agent prepare --chrome-version 159.0.8154.112 --adguard-version 5.6.3
+```
+
+Verify the CLI with:
+
+```bash
+npx -y adguard-agent --help
+```
+
+The command prints the CLI usage. If the build fails, check the
+[docker error prefix](../reference/errors.md) and the
+[CLI reference](../reference/cli.md).
 
 ## Step 2: Create a workspace
 
@@ -43,7 +48,9 @@ mkdir -p "$HOME/adguard-workspace"
 ```
 
 Use the absolute path of this directory in the next step. The host
-checks that the path exists and is readable and writable.
+checks that the path exists and is readable and writable. Explicit file
+names resolve from this directory. Playwright MCP writes automatically
+named output files under `.adguard-agent-mcp` in this directory.
 
 ## Step 3: Connect the MCP client
 
@@ -80,8 +87,8 @@ version is `5.6.3.12` for extension v5.6.3.
 If the call fails, the error text starts with a stable prefix such as
 `[docker_unavailable]` or `[worker_unhealthy]`. Use the
 [error reference](../reference/errors.md) to find the cause. A missing
-image error means that step 1 did not build
-`adguard-agent-browser:latest`.
+image error names `npx adguard-agent prepare`, so you can build the
+image from the error message.
 
 ## Step 5: Close the session
 

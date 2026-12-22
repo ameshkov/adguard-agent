@@ -27,7 +27,7 @@ change under test:
 ```bash
 pnpm install
 pnpm build
-docker build -t adguard-agent-browser:latest .
+node dist/cli.js prepare
 ```
 
 `pnpm qa:mcp` starts the built CLI at `dist/cli.js`; it does not use
@@ -69,10 +69,11 @@ second workspace use `qa/output/workspace-other`; create it explicitly:
 mkdir -p qa/output/workspace qa/output/workspace-other
 ```
 
-The workspace is mounted read-write at `/work` in the worker. Files
-such as screenshots and evaluation output appear directly in the host
-workspace. Use a fresh session name per scenario so containers and
-persistent volumes do not leak between checks.
+The workspace is mounted read-write at `/work` in the worker. Explicit
+file names appear directly in the host workspace. Automatically named
+output files appear under `.adguard-agent-mcp` in the workspace. Use a fresh
+session name per scenario so containers and persistent volumes do not
+leak between checks.
 
 > **Sandbox VM note:** the worker bind-mounts the workspace path on the
 > **Docker host**, and published worker ports live on the host. When the

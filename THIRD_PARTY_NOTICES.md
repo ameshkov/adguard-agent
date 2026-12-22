@@ -32,7 +32,7 @@ Written offer: the complete corresponding source code for the unmodified AdGuard
 
 ## Chromium
 
-Chromium uses its own open-source license. Chromium browser binaries are installed in the worker image at /ms-playwright.
+Chromium uses its own open-source license. Chromium browser binaries are installed in the worker image at /ms-playwright for the default Playwright build. An image prepared with `--chrome-version` installs Chrome for Testing under /opt/chrome-for-testing.
 
 ## Notice Files
 

@@ -37,6 +37,8 @@ Scenario: Navigation, evaluation, and screenshots use the workspace
   Then the evaluation returns `AdGuard Agent QA Fixture`
   When I call `browser_take_screenshot` with `{"filename":"qa-browser.png","type":"png"}`
   Then `qa-browser.png` exists in the QA workspace and is not empty
+  When I call `browser_take_screenshot` with `{"type":"png"}`
+  Then a PNG file exists in `.adguard-agent-mcp` inside the QA workspace and is not empty
 
 @TC-BROWSER-4
 Scenario: File upload reads only from the mounted workspace
