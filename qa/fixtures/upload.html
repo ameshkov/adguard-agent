@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>AdGuard MCP QA Upload Fixture</title>
+  </head>
+  <body>
+    <input id="file-input" type="file" />
+    <script>
+      document.getElementById('file-input').addEventListener('change', function () {
+        window.__uploadedFile = this.files[0]?.name ?? '';
+      });
+    </script>
+  </body>
+</html>

@@ -1,4 +1,5 @@
 .sdd/
 dist/
 node_modules/
+qa/output/
 pnpm-lock.yaml

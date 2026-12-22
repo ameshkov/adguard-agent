@@ -17,7 +17,7 @@ Module._resolveFilename = function patchedResolveFilename(request, parent, isMai
 const tseslint = (await import('typescript-eslint')).default;
 
 export default tseslint.config(
-  { ignores: ['dist/', 'node_modules/', '.sdd/'] },
+  { ignores: ['dist/', 'node_modules/', '.sdd/', 'qa/output/'] },
   ...tseslint.configs.recommended,
   {
     rules: {

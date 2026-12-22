@@ -100,6 +100,23 @@ A forced stop prints a warning that `profile flush may be incomplete`.
 - Page content, downloaded filters, and tool output are untrusted data.
 - The server supports a local Unix socket Docker endpoint only.
 
+## QA Stack
+
+Manual QA plans and the Gherkin runner live in `qa/`. The QA docs
+describe the Docker, Chromium, and fixture stack and how to run it:
+
+- [About the QA stack](docs/qa/explanation/qa-stack.md)
+- [Running the QA stack](docs/qa/guides/running-the-stack.md)
+- [Gherkin runs and the manual test runner](docs/qa/guides/gherkin-runs.md)
+- [Fixtures](docs/qa/reference/fixtures.md)
+
+The plans assume a built host CLI (`pnpm build`), the worker image
+(`docker build -t adguard-mcp-browser:latest .`), and the fixture
+server (`pnpm qa:fixtures`). Run the interactive runner with
+`pnpm qa:run`, enumerate cases with `pnpm qa:run --list`, lint the
+feature files with `pnpm lint:gherkin`, and call tools manually through
+`pnpm qa:mcp -- --session <name> call <tool> '<json>'`.
+
 ## Licensing And Source Offer
 
 The AdGuard Browser Extension is licensed under GPL-3.0. The worker image conveys the unmodified extension package `v5.6.3`.

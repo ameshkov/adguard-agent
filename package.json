@@ -32,10 +32,14 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && chmod +x dist/cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint .",
+    "lint": "eslint . && pnpm lint:gherkin",
+    "lint:gherkin": "pnpm --filter @adguard-mcp/qa lint:gherkin",
     "format:check": "prettier --check .",
     "test:unit": "vitest run test/unit",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:unit",
+    "qa:run": "pnpm --filter @adguard-mcp/qa bdd:run",
+    "qa:mcp": "node qa/scripts/mcp-call.ts",
+    "qa:fixtures": "node qa/scripts/fixture-server.ts",
     "prepack": "pnpm build",
     "prepublishOnly": "pnpm check",
     "test:integration": "pnpm build && docker build -t adguard-mcp-browser:latest . && vitest run test/integration --config vitest.integration.config.ts"

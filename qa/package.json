@@ -1,0 +1,21 @@
+{
+  "name": "@adguard-mcp/qa",
+  "version": "1.0.0",
+  "description": "Manual QA tooling for AdGuard MCP Server (Gherkin runner and linting)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint:gherkin": "node scripts/bdd/check-gherkin-ids.ts && gherkin-lint features",
+    "bdd:run": "node scripts/bdd/run-tests.ts",
+    "mcp": "node scripts/mcp-call.ts"
+  },
+  "dependencies": {
+    "@cucumber/gherkin": "42.0.1",
+    "@cucumber/messages": "34.2.1",
+    "@modelcontextprotocol/sdk": "1.32.3"
+  },
+  "devDependencies": {
+    "gherkin-lint": "4.2.4"
+  },
+  "packageManager": "pnpm@11.25.0"
+}
