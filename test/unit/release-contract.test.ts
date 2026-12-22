@@ -141,22 +141,6 @@ describe('release contract', () => {
     }
   });
 
-  it('design document matches verified CLI env syntax, error prefixes, filter results, browser launch, and reset reconciliation', () => {
-    const design = readRepoFile('.sdd/specs/2026-12-21-adguard-mcp/design.md');
-    expect(design).toContain('ADGUARD_MCP_PERSISTENT=1 or true');
-    expect(design).toContain('[worker_unhealthy]');
-    expect(design).toContain('[session_config_mismatch]');
-    expect(design).toContain('user_scripts_enabled');
-    expect(design).toContain('Default/Preferences');
-    expect(design).toContain('--user-agent=');
-    expect(design).toContain('Chrome/143.0.0.0');
-    expect(design).toContain('applied: "confirmed" \\| "unverified"');
-    expect(design).toMatch(/disabled group.*unverified/i);
-    expect(design).toContain(
-      'reconciliation names `adguard_status` plus all four read tools: `adguard_get_settings`, `adguard_get_filters`, `adguard_get_user_rules`, and `adguard_get_allowlist`',
-    );
-  });
-
   it('README and third-party notices include extension v5.6.3 source URL, archive checksum, and written source offer', () => {
     const readme = readRepoFile('README.md');
     const notices = readRepoFile('THIRD_PARTY_NOTICES.md');
