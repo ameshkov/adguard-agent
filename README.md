@@ -14,6 +14,16 @@
          alt="AdGuard Agent MCP" width="600"/>
 </p>
 
+## Table of Contents
+
+- [Description](#description)
+- [Features](#features)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [CLI commands](#cli-commands)
+- [Documentation](#documentation)
+
 ## Description
 
 AdGuard Agent is for developers and QA engineers who need a real Chromium
