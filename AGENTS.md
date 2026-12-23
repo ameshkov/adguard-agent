@@ -43,7 +43,7 @@ documentation to this file.
 - You MUST update the affected Diátaxis documents in `docs/` when behavior,
   commands, configuration, security guarantees, fixtures, or the QA stack
   changes. Update the matching document type:
-  - tutorial for the guided first run
+  - README quick start for first-run instructions
   - guide for task steps
   - reference for exact facts and options
   - explanation for design and behavior rationale
@@ -277,11 +277,11 @@ Layer rules:
 ### Configuration & Documentation
 
 - **Documentation structure**: maintain project documentation in `docs/`
-  using the four Diátaxis types under `docs/tutorials/`, `docs/guides/`,
-  `docs/reference/`, and `docs/explanation/`. Each document MUST serve one
-  type and one reader need.
+  using the active Diátaxis types under `docs/guides/`, `docs/reference/`,
+  and `docs/explanation/`. Each document MUST serve one type and one reader
+  need; first-run instructions live in the `README.md` quick start.
 - **Documentation boundaries**:
-  - put learning-oriented first-run steps in `docs/tutorials/`;
+  - put learning-oriented first-run steps in the `README.md` quick start;
   - put task-oriented procedures in `docs/guides/`;
   - put exact commands, flags, schemas, paths, and error catalogs in
     `docs/reference/`;

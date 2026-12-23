@@ -635,6 +635,74 @@ describe('host server runtime', () => {
     }
   });
 
+  it('browser_close converts Docker recovery failures to outcome_unknown, clears the stale session, and closes the worker client', async () => {
+    const scenarios: Array<{
+      name: string;
+      failureMessage: string;
+      dockerOverrides: () => Partial<Record<keyof DockerAdapter, unknown>>;
+    }> = [
+      {
+        name: 'inspection',
+        failureMessage: 'inspect failed',
+        dockerOverrides: () => ({
+          inspectContainer: vi
+            .fn()
+            .mockResolvedValueOnce(makeInspectInfo())
+            .mockRejectedValueOnce(new Error('inspect failed')),
+        }),
+      },
+      {
+        name: 'stop',
+        failureMessage: 'stop failed',
+        dockerOverrides: () => ({
+          stopContainer: vi.fn(async () => {
+            throw new Error('stop failed');
+          }),
+        }),
+      },
+      {
+        name: 'removal wait',
+        failureMessage: 'wait failed',
+        dockerOverrides: () => ({
+          waitForContainerRemoval: vi.fn(async () => {
+            throw new Error('wait failed');
+          }),
+        }),
+      },
+      {
+        name: 'forced removal',
+        failureMessage: 'force remove failed',
+        dockerOverrides: () => ({
+          stopContainer: vi.fn(async () => ({ forced: true })),
+          forceRemoveContainer: vi.fn(async () => {
+            throw new Error('force remove failed');
+          }),
+        }),
+      },
+    ];
+
+    for (const scenario of scenarios) {
+      const session = makeSession();
+      const attachSession = vi.fn(async () => session.session);
+      const base = makeFakeDocker(scenario.dockerOverrides());
+      const runtime = createHostRuntime(config, {
+        docker: base.docker,
+        attachSession,
+      });
+      await runtime.listTools();
+      const result = await runtime.callTool('browser_close', {});
+      expect(result.isError, scenario.name).toBe(true);
+      const text = resultText(result);
+      expect(text.startsWith('[outcome_unknown]'), scenario.name).toBe(true);
+      expect(text, scenario.name).toContain('stop recovery failed');
+      expect(text, scenario.name).toContain(scenario.failureMessage);
+      expect(session.worker.close, scenario.name).toHaveBeenCalledTimes(1);
+      const later = await runtime.callTool('adguard_status', {});
+      expect(resultText(later), scenario.name).toContain('adguard_status');
+      expect(attachSession, scenario.name).toHaveBeenCalledTimes(2);
+    }
+  });
+
   it('browser_close does not stop or remove a replacement container when the attached container is absent or has a different ID', async () => {
     for (const postInspect of [
       null,

@@ -282,55 +282,68 @@ export function createHostRuntime(config: ServeConfig, deps: HostRuntimeDeps = {
     }
     const closeFailed = closeError !== undefined || closeResult?.isError === true;
 
-    const inspected = await docker.inspectContainer(pinnedContainerName);
-    if (isSuppressed()) {
-      return await suppressOutcome(closeError);
-    }
-    if (inspected === null || inspected.id !== pinnedContainerId) {
-      clearSession(live);
-      await closeClientOnce(live);
-      return outcomeUnknownResult(
-        'browser_close outcome is unknown: the attached container is gone or was replaced.',
-      );
-    }
-    if (isSuppressed()) {
-      return await suppressOutcome(closeError);
-    }
-    const stopResult = await docker.stopContainer(pinnedContainerId);
-    if (isSuppressed()) {
-      return await suppressOutcome(closeError);
-    }
-    const removed = await docker.waitForContainerRemoval(pinnedContainerId);
-    if (isSuppressed()) {
-      return await suppressOutcome(closeError);
-    }
-    if (stopResult.forced || !removed) {
+    const recoverClose = async (): Promise<ToolResult> => {
+      const inspected = await docker.inspectContainer(pinnedContainerName);
       if (isSuppressed()) {
         return await suppressOutcome(closeError);
       }
-      await docker.forceRemoveContainer(pinnedContainerId);
-      log(
-        'adguard-agent: browser_close forced termination of container ' +
-          pinnedContainerId +
-          '; profile flush may be incomplete.',
-      );
+      if (inspected === null || inspected.id !== pinnedContainerId) {
+        clearSession(live);
+        await closeClientOnce(live);
+        return outcomeUnknownResult(
+          'browser_close outcome is unknown: the attached container is gone or was replaced.',
+        );
+      }
+      if (isSuppressed()) {
+        return await suppressOutcome(closeError);
+      }
+      const stopResult = await docker.stopContainer(pinnedContainerId);
+      if (isSuppressed()) {
+        return await suppressOutcome(closeError);
+      }
+      const removed = await docker.waitForContainerRemoval(pinnedContainerId);
+      if (isSuppressed()) {
+        return await suppressOutcome(closeError);
+      }
+      if (stopResult.forced || !removed) {
+        if (isSuppressed()) {
+          return await suppressOutcome(closeError);
+        }
+        await docker.forceRemoveContainer(pinnedContainerId);
+        log(
+          'adguard-agent: browser_close forced termination of container ' +
+            pinnedContainerId +
+            '; profile flush may be incomplete.',
+        );
+        clearSession(live);
+        await closeClientOnce(live);
+        return outcomeUnknownResult(
+          'browser_close forced termination of container ' +
+            pinnedContainerId +
+            '; profile flush may be incomplete, so the outcome is unknown.',
+        );
+      }
       clearSession(live);
       await closeClientOnce(live);
-      return outcomeUnknownResult(
-        'browser_close forced termination of container ' +
-          pinnedContainerId +
-          '; profile flush may be incomplete, so the outcome is unknown.',
-      );
+      if (closeFailed) {
+        return outcomeUnknownResult(
+          'browser_close failed but stop recovery was attempted and the container stopped cleanly; the close outcome is unknown.' +
+            (closeError === undefined ? '' : ' (' + errorText(closeError) + ')'),
+        );
+      }
+      return closeResult!;
+    };
+
+    try {
+      return await recoverClose();
+    } catch (error) {
+      if (closing) {
+        return await suppressOutcome(error);
+      }
+      clearSession(live);
+      await closeClientOnce(live);
+      return outcomeUnknownResult('browser_close stop recovery failed: ' + errorText(error) + '.');
     }
-    clearSession(live);
-    await closeClientOnce(live);
-    if (closeFailed) {
-      return outcomeUnknownResult(
-        'browser_close failed but stop recovery was attempted and the container stopped cleanly; the close outcome is unknown.' +
-          (closeError === undefined ? '' : ' (' + errorText(closeError) + ')'),
-      );
-    }
-    return closeResult!;
   };
 
   const packagedToolCatalog = toolCatalog as unknown as ToolDefinition[];

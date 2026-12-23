@@ -41,7 +41,7 @@ affected steps in the same change.
 | `browser-tools.feature`         | `BROWSER`    | Lazy container start, tool catalog, hidden tool rejection, navigation/evaluation/screenshots, workspace file upload and containment       |
 | `adguard-control.feature`       | `ADGUARD`    | Extension status, user rules, protection pause/resume, settings, custom and built-in filters, allowlist, invalid input, full reset        |
 | `session-lifecycle.feature`     | `SESSION`    | Host exit and container reuse, `browser_close`, temporary vs persistent state, CLI list/close/close-all/delete-data, persistence mismatch |
-| `validation-and-errors.feature` | `VALIDATION` | Missing image, remote Docker endpoint rejection, invalid CLI options and workspace paths                                                  |
+| `validation-and-errors.feature` | `VALIDATION` | Missing image, tool discovery before image build, remote Docker endpoint rejection, invalid CLI options and workspace paths               |
 
 ## Test IDs
 
@@ -82,8 +82,9 @@ pnpm qa:run --run-id <id>           # fixed run id instead of a timestamp
 ```
 
 The runner prints each scenario and its steps, then accepts
-`p`/`f`/`s`/`q` (pass / fail / skip / quit; Enter or anything else
-counts as pass). After the verdict it asks for a **description** of
+`p`/`f`/`s` for pass / fail / skip. `q` or `quit` quits; pressing Enter
+also quits without recording a verdict. Other unrecognized non-empty
+answers count as pass. After the verdict it asks for a **description** of
 what was done or observed; the description is stored in the report
 together with the verdict. `--auto-pass` skips both prompts and records
 empty descriptions.

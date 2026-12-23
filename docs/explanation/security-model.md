@@ -71,6 +71,7 @@ their profile when the container is removed. Shared sessions can expose
 state to every host that attaches to the same workspace and session
 name.
 
-The image contains the unmodified AdGuard Browser Extension v5.6.3 under
-GPL-3.0. See [Licensing and source offer](../../README.md#licensing-and-source-offer)
+The image contains the unmodified AdGuard Browser Extension under
+GPL-3.0 (v5.6.3 for direct builds; `npx adguard-agent prepare` selects the
+latest or requested release). See [Licensing and source offer](../reference/licensing.md)
 for the corresponding source offer and third-party notices.

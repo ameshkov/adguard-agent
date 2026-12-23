@@ -38,8 +38,8 @@ specific runtime, or the host package manager.
 
 ## Source of truth: the QA docs
 
-**Read the QA docs first — start at `docs/` (listed under "QA
-Stack" in the root `README.md`).**
+**Read the QA docs first — start at `docs/README.md` and the QA links in
+the root `README.md`.**
 `docs/explanation/qa-stack.md` describes what the QA stack is;
 `docs/guides/running-the-stack.md` builds and starts it; the runner
 and lint commands are in `docs/guides/gherkin-runs.md`; fixture

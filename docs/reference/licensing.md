@@ -1,6 +1,8 @@
 # Licensing and source offer
 
-The AdGuard Browser Extension is licensed under GPL-3.0. The worker image conveys the unmodified extension package `v5.6.3`.
+The AdGuard Browser Extension is licensed under GPL-3.0. The worker image conveys the unmodified extension package. Direct `Dockerfile` builds and this repository's release-contract baseline pin `v5.6.3`. `npx adguard-agent prepare` instead selects the latest AdGuard release by default, or the version passed with `--adguard-version`, and the Dockerfile rewrites `/app/THIRD_PARTY_NOTICES.md` with the actual version and checksum used for the image.
+
+## Pinned baseline (`v5.6.3`)
 
 - Source URL: https://github.com/AdguardTeam/AdguardBrowserExtension/tree/v5.6.3
 - Release archive URL: https://github.com/AdguardTeam/AdguardBrowserExtension/releases/download/v5.6.3/chrome-mv3.zip
@@ -10,9 +12,11 @@ The AdGuard Browser Extension is licensed under GPL-3.0. The worker image convey
 
 Written offer: the complete corresponding source code for the unmodified AdGuard Browser Extension v5.6.3 is available at https://github.com/AdguardTeam/AdguardBrowserExtension/tree/v5.6.3. For any recipient of this image, the corresponding source is available from that source URL for at least three years from the date of distribution.
 
-Playwright and Playwright MCP are Apache-2.0. Chromium uses its own open-source license. The default worker image contains Playwright Chromium at `/ms-playwright`. A `prepare` build with `--chrome-version` contains Chrome for Testing under `/opt/chrome-for-testing`.
+For an image built with a different `--adguard-version`, the in-image notice names that version's source tree and archive checksum.
 
-The worker image contains `/app/LICENSE` and `/app/THIRD_PARTY_NOTICES.md`. See `THIRD_PARTY_NOTICES.md` for the full third-party notices.
+Playwright and Playwright MCP are Apache-2.0. Chromium uses its own open-source license. Direct `Dockerfile` builds without `CHROME_VERSION` contain Playwright Chromium at `/ms-playwright`. `npx adguard-agent prepare` always installs Chrome for Testing under `/opt/chrome-for-testing`—the latest stable version by default, or the version passed with `--chrome-version`—and uses it as the browser executable.
+
+The worker image contains `/app/LICENSE` and `/app/THIRD_PARTY_NOTICES.md`. See `THIRD_PARTY_NOTICES.md` for notices covering the bundled browser and extension components and direct production dependencies.
 
 ## GPL-3.0 License Text
 

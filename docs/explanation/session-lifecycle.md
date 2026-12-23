@@ -83,10 +83,10 @@ persistent volume remains until `delete-data`.
 
 The worker handles `SIGTERM` and `SIGINT`. It closes the queue, waits up
 to the shutdown grace period, closes Chromium and the profile, closes
-the Playwright bridge, stops accepting new HTTP MCP sessions, and waits
-briefly for active responses before closing the HTTP server. The worker
-also removes its runtime home and cache directories under `/tmp` with
-private mode and reaps idle HTTP MCP sessions.
+the Playwright bridge, stops accepting new HTTP MCP sessions, waits
+briefly for active responses before closing the HTTP server, and reaps
+idle HTTP MCP sessions. Its runtime home and cache directories under
+`/tmp` are discarded with the container filesystem.
 
 See [Manage sessions and persistent profiles](../guides/manage-sessions.md)
 for the task steps and [CLI reference](../reference/cli.md) for all

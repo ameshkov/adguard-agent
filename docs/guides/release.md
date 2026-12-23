@@ -41,8 +41,9 @@ npm CLI requirement for Trusted Publishing.
    `## [vX.Y.Z] - YYYY-MM-DD` section, leave a fresh `[Unreleased]` section,
    and update the link references.
 2. Set the target version in `package.json`.
-3. Update `README.md`, `THIRD_PARTY_NOTICES.md`, and release-contract
-   tests if the bundled AdGuard extension changes.
+3. Update `docs/reference/licensing.md`, `THIRD_PARTY_NOTICES.md`, and
+   release-contract tests if the bundled AdGuard extension changes. Update
+   `README.md` only if landing-page text changes.
 4. Run the full local check:
 
    ```bash

@@ -13,12 +13,15 @@ action.
 | `[extension_rejected]`      | The AdGuard extension rejected a message, failed to load, or is unavailable.                                                        | Read the error and worker logs. Reconcile state before retrying a mutation.                |
 | `[extension_timeout]`       | The AdGuard extension message or app initialization timed out.                                                                      | Read the matching read tool before retrying a mutation.                                    |
 | `[outcome_unknown]`         | A mutation or `browser_close` was sent but the result cannot be confirmed.                                                          | Reconcile with the named read tool. Do not automatically replay the mutation.              |
-| `[cancelled]`               | The call was cancelled before it started or before dispatch.                                                                        | Retry only when it is safe.                                                                |
+| `[cancelled]`               | The call was cancelled before dispatch, or a non-mutating call was cancelled after dispatch.                                        | Retry non-mutating calls when safe; reconcile mutations with the named read tool.          |
 | `[session_closing]`         | The session worker is closing or another call closed the session.                                                                   | Wait for removal or start a new session.                                                   |
 | `[profile_incompatible]`    | Persistent profile metadata is corrupt, too new, owned by another UID/GID, or missing on a non-empty profile.                       | Use the original identity, a newer image, or `delete-data`.                                |
 | `[docker_unavailable]`      | Docker CLI is missing, the daemon is unavailable, a remote endpoint was rejected, the image is missing, or a Docker command failed. | Start the local Docker daemon and build the worker image with `npx adguard-agent prepare`. |
 | `[worker_unhealthy]`        | The worker failed to start, became unhealthy, or returned an unexpected failure.                                                    | Inspect worker logs and retry after fixing startup.                                        |
 | `[session_config_mismatch]` | An existing container has a different persistence mode, image ID, UID/GID, protocol, version, or missing endpoint metadata.         | Close the session and start it with consistent settings.                                   |
+
+Post-dispatch cancellation of a mutating call returns
+`[outcome_unknown]` with the matching reconciliation read tool.
 
 A failed mutation may include `Worker logs: ...` in the message. The host
 redacts bearer tokens from tool results, CLI errors, and worker logs.

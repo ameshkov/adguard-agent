@@ -21,8 +21,8 @@ The only artifacts this workflow relies on:
 - `qa/package.json` — exposes the `bdd:run`, `lint:gherkin`, and
   `mcp` scripts
 - `docs/` — instructions: the QA stack, how to start it, and the
-  inputs the plans assume (listed under "QA Stack" in the root
-  `README.md`; runner commands are in
+  inputs the plans assume (start at `docs/README.md` and the QA links in
+  the root `README.md`; runner commands are in
   `docs/guides/gherkin-runs.md`; fixtures are in
   `docs/reference/fixtures.md`)
 
@@ -152,7 +152,7 @@ repository root with `pnpm lint:gherkin`. It is also part of
 Do not weaken existing scenarios to make a new one fit — keep the plan
 honest. If the environment itself changed (new helper option, fixture
 path, script, build step), update the QA docs (`docs/`) in the same
-change and keep the root README's QA Stack link/handoff in sync.
+change and keep the QA documentation links in the root README in sync.
 
 ## Step 5 — Select cases for the manual run
 

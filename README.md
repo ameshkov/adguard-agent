@@ -79,6 +79,14 @@ adguard-agent prepare
 See the [CLI reference](docs/reference/cli.md#prepare-the-worker-image) for
 `--adguard-sha256` and the rest of the `prepare` options.
 
+### Updating the worker image
+
+To update the AdGuard Browser Extension and Chrome for Testing, rerun:
+
+```bash
+npx -y adguard-agent prepare
+```
+
 ## Quick Start
 
 The server is published on npm as
@@ -182,13 +190,21 @@ When you finish, ask the agent to close the browser, for example
 profile and stop and remove the session container. The host process exiting
 does not stop the container.
 
-You can also manage sessions from a terminal in the workspace directory:
+You can also manage sessions from a terminal in the workspace directory;
+see [CLI commands](#cli-commands).
+
+## CLI commands
 
 ```bash
-npx -y adguard-agent list
-npx -y adguard-agent close
-npx -y adguard-agent close-all
+npx -y adguard-agent prepare      # build or update the worker image
+npx -y adguard-agent list         # list sessions for the current workspace
+npx -y adguard-agent close        # close the default session container
+npx -y adguard-agent close-all    # close all sessions in the workspace
+npx -y adguard-agent delete-data  # remove a persistent profile volume
 ```
+
+See the [CLI reference](docs/reference/cli.md) for all commands, options,
+and exit codes.
 
 ## Documentation
 

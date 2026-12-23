@@ -12,7 +12,7 @@ publishes host port 8099 and forwards to the VM process.
 | `/ad-fixture.html`         | Page that loads `/ad-script.js`, which sets `window.__fixtureAdLoaded = true`     |
 | `/ad-script.js`            | Script setting `window.__fixtureAdLoaded = true`                                  |
 | `/upload.html`             | Page with `#file-input` that sets `window.__uploadedFile` to the chosen file name |
-| `/filters/block-ad.txt`    | Filter list containing `                                                          |     | host.docker.internal^$script` |
+| `/filters/block-ad.txt`    | Filter list containing `\|\|host.docker.internal^$script`                         |
 | `/builtin-ad-fixture.html` | Page that loads `http://doubleclick.net:8099/tag/js/gpt.js`                       |
 | `/tag/js/gpt.js`           | Script setting `window.__builtinAdLoaded = true`                                  |
 

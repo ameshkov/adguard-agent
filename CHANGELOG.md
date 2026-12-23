@@ -8,6 +8,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed `browser_close` Docker recovery failures to return `[outcome_unknown]`,
+  clear the stale session, and close the worker client.
+- Prevented Playwright output `.gitignore` handling from following workspace
+  symlinks or failing successful tool calls on unusable output paths.
+- Corrected documentation for CLI option syntax, prepared image versions,
+  Gherkin runner prompts, worker shutdown, and third-party notices.
+- Added a short CLI command summary and instructions for rerunning
+  `npx adguard-agent prepare` to update the worker image to the README.
+
+## [v0.1.3] - 2026-12-22
+
 ### Changed
 
 - Added a README illustration and updated the README title to AdGuard Agent MCP.

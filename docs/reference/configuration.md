@@ -79,19 +79,19 @@ containers carry these labels:
 
 ## Paths inside the worker
 
-| Path                          | Purpose                                                                              |
-| ----------------------------- | ------------------------------------------------------------------------------------ |
-| `/work`                       | Host workspace, mounted read-write. Explicit file paths and uploads use this root.   |
-| `/work/.adguard-agent-mcp`    | Automatically named Playwright MCP output files. Created lazily with `.gitignore`.   |
-| `/data`                       | Persistent volume mount.                                                             |
-| `/data/profile`               | Persistent Chromium and extension profile.                                           |
-| `/data/meta.json`             | Persistent profile metadata (version, worker/extension/Chromium versions, UID, GID). |
-| `/tmp/profile`                | Temporary Chromium and extension profile.                                            |
-| `/tmp/adguard-agent-home`     | Worker `HOME`, mode 0700.                                                            |
-| `/tmp/adguard-agent-cache`    | Worker cache directory, mode 0700.                                                   |
-| `/opt/adguard`                | Unmodified AdGuard Browser Extension v5.6.3.                                         |
-| `/app/LICENSE`                | GNU GPL-3.0 license text.                                                            |
-| `/app/THIRD_PARTY_NOTICES.md` | Third-party notices and source offer.                                                |
+| Path                          | Purpose                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `/work`                       | Host workspace, mounted read-write. Explicit file paths and uploads use this root.                                  |
+| `/work/.adguard-agent-mcp`    | Automatically named Playwright MCP output files. Created lazily with `.gitignore`.                                  |
+| `/data`                       | Persistent volume mount.                                                                                            |
+| `/data/profile`               | Persistent Chromium and extension profile.                                                                          |
+| `/data/meta.json`             | Persistent profile metadata (version, worker/extension/Chromium versions, UID, GID).                                |
+| `/tmp/profile`                | Temporary Chromium and extension profile.                                                                           |
+| `/tmp/adguard-agent-home`     | Worker `HOME`, mode 0700.                                                                                           |
+| `/tmp/adguard-agent-cache`    | Worker cache directory, mode 0700.                                                                                  |
+| `/opt/adguard`                | Unmodified AdGuard Browser Extension (v5.6.3 for direct builds; `prepare` selects the latest or requested release). |
+| `/app/LICENSE`                | GNU GPL-3.0 license text.                                                                                           |
+| `/app/THIRD_PARTY_NOTICES.md` | Third-party notices and source offer.                                                                               |
 
 ## Related documents
 

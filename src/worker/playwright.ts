@@ -1,4 +1,4 @@
-import { existsSync, writeFileSync } from 'node:fs';
+import { lstatSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -29,17 +29,20 @@ export const PLAYWRIGHT_MCP_CONFIG: NonNullable<Parameters<typeof createConnecti
   allowUnrestrictedFileAccess: false,
 };
 
-function ensurePlaywrightOutputGitignore(outputDir: string): void {
-  if (!existsSync(outputDir)) {
-    return;
-  }
-  const gitignorePath = path.join(outputDir, '.gitignore');
+function ensurePlaywrightOutputGitignore(outputDir: string, workspaceDir: string): void {
   try {
-    writeFileSync(gitignorePath, '*\n', { flag: 'wx' });
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
-      throw error;
+    const stats = lstatSync(outputDir);
+    if (stats.isSymbolicLink() || !stats.isDirectory()) {
+      return;
     }
+    const realWorkspace = realpathSync(workspaceDir);
+    const realOutput = realpathSync(outputDir);
+    if (realOutput !== path.join(realWorkspace, PLAYWRIGHT_OUTPUT_DIR_NAME)) {
+      return;
+    }
+    writeFileSync(path.join(realOutput, '.gitignore'), '*\n', { flag: 'wx' });
+  } catch {
+    // Best effort: output directory validation or .gitignore creation must not fail a tool call.
   }
 }
 
@@ -111,7 +114,7 @@ export async function createPlaywrightBridge(
         timeout: IN_PROCESS_REQUEST_TIMEOUT_MS,
         ...(callOptions?.signal ? { signal: callOptions.signal } : {}),
       })) as ToolResult;
-      ensurePlaywrightOutputGitignore(outputDir);
+      ensurePlaywrightOutputGitignore(outputDir, workspaceDir);
       return result;
     },
 

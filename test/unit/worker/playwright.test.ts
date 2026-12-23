@@ -5,6 +5,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -159,6 +160,67 @@ describe('Playwright bridge', () => {
 
       await bridge.callTool('browser_take_screenshot', {});
       expect(readFileSync(path.join(outputDir, '.gitignore'), 'utf8')).toBe('*\n');
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+    }
+  });
+
+  it('does not follow an output directory symlink when creating .gitignore', async () => {
+    const workspace = mkdtempSync(path.join(realpathSync(tmpdir()), 'adguard-agent-playwright-'));
+    const outside = mkdtempSync(path.join(realpathSync(tmpdir()), 'adguard-agent-outside-'));
+    try {
+      vi.spyOn(process, 'chdir').mockImplementation(() => undefined);
+      const outputDir = path.join(workspace, PLAYWRIGHT_OUTPUT_DIR_NAME);
+      symlinkSync('.', outputDir);
+      const fake = makeFakeServer({});
+      const bridge = await createPlaywrightBridge({
+        getContext: vi.fn(async () => ({}) as BrowserContext),
+        workspaceDir: workspace,
+        createConnection: vi.fn(async () => fake.server) as never,
+      });
+      bridges.push(bridge);
+
+      await expect(bridge.callTool('browser_navigate', {})).resolves.toEqual({
+        content: [{ type: 'text', text: 'ok' }],
+      });
+      expect(existsSync(path.join(workspace, '.gitignore'))).toBe(false);
+
+      rmSync(outputDir);
+      symlinkSync(outside, outputDir);
+      await expect(bridge.callTool('browser_navigate', {})).resolves.toEqual({
+        content: [{ type: 'text', text: 'ok' }],
+      });
+      expect(existsSync(path.join(outside, '.gitignore'))).toBe(false);
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps Playwright calls successful when .adguard-agent-mcp is a file or .gitignore cannot be written', async () => {
+    const workspace = mkdtempSync(path.join(realpathSync(tmpdir()), 'adguard-agent-playwright-'));
+    try {
+      vi.spyOn(process, 'chdir').mockImplementation(() => undefined);
+      const outputDir = path.join(workspace, PLAYWRIGHT_OUTPUT_DIR_NAME);
+      writeFileSync(outputDir, 'not a directory');
+      const fake = makeFakeServer({});
+      const bridge = await createPlaywrightBridge({
+        getContext: vi.fn(async () => ({}) as BrowserContext),
+        workspaceDir: workspace,
+        createConnection: vi.fn(async () => fake.server) as never,
+      });
+      bridges.push(bridge);
+
+      await expect(bridge.callTool('browser_navigate', {})).resolves.toEqual({
+        content: [{ type: 'text', text: 'ok' }],
+      });
+      expect(readFileSync(outputDir, 'utf8')).toBe('not a directory');
+
+      rmSync(outputDir);
+      mkdirSync(path.join(outputDir, '.gitignore'), { recursive: true });
+      await expect(bridge.callTool('browser_navigate', {})).resolves.toEqual({
+        content: [{ type: 'text', text: 'ok' }],
+      });
     } finally {
       rmSync(workspace, { recursive: true, force: true });
     }

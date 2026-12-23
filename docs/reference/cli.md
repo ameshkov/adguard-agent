@@ -44,8 +44,8 @@ If a stop forces termination, the CLI prints a warning that
 
 ## Options
 
-Long options that take a value accept both `--option value` and
-`--option=value`. Short options and `--add-host` accept a separated
+Long options that take a value—including `--add-host`—accept both
+`--option value` and `--option=value`. Short options accept a separated
 value only.
 
 | Option                    | Environment variable                   | Default                          | Applies to                |
@@ -97,8 +97,9 @@ address or `host-gateway`.
   exit with code 0.
 - Invalid options, invalid workspace paths, missing sessions, and Docker
   errors print to stderr and exit with code 1.
-- `delete-data` prints either `Removed data volume <name>.` or
-  `No data volume exists for session "<name>" (<name>).`
+- `delete-data` prints either `Removed data volume <volume>.` or
+  `No data volume exists for session "<session>" (<volume>).` The volume
+  name has the form `adguard-agent-data-<hash>`.
 - Tool-facing errors use the prefixes in the [error reference](errors.md).
 
 ## Related documents
