@@ -162,6 +162,39 @@ async function waitForFlag(
   }
 }
 
+async function navigateUntilFlag(
+  host: HostHandle,
+  url: string,
+  flag: string,
+  expected: boolean,
+  timeoutMs = 20_000,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  let lastValue: boolean | undefined;
+  let attempts = 0;
+  for (;;) {
+    attempts += 1;
+    await navigate(host, url);
+    lastValue = await evaluateFlag(host, flag);
+    if (lastValue === expected) {
+      return;
+    }
+    if (Date.now() >= deadline) {
+      throw new Error(
+        'Timed out waiting for data flag ' +
+          flag +
+          ' to be ' +
+          String(expected) +
+          ' after ' +
+          String(attempts) +
+          ' navigation attempt(s); last value=' +
+          String(lastValue),
+      );
+    }
+    await delay(250);
+  }
+}
+
 function normalizeLocaleCode(code: string): string {
   return code.toLowerCase().replace('-', '_');
 }
@@ -705,8 +738,7 @@ describe('AdGuard tools with a real extension', () => {
         rules: ['||host.docker.internal^$script'],
       }),
     );
-    await navigate(host, fixture.adFixtureUrl);
-    await waitForFlag(host, 'fixtureAdLoaded', false);
+    await navigateUntilFlag(host, fixture.adFixtureUrl, 'fixtureAdLoaded', false);
     expect(fixture.requestCount('/ad-script.js')).toBe(0);
 
     const setAllowlist = parseJsonResult<{
@@ -745,8 +777,7 @@ describe('AdGuard tools with a real extension', () => {
     );
     expect(activeDomains).toEqual(readAllowlist.domains);
 
-    await navigate(host, fixture.adFixtureUrl);
-    await waitForFlag(host, 'fixtureAdLoaded', true);
+    await navigateUntilFlag(host, fixture.adFixtureUrl, 'fixtureAdLoaded', true);
     expect(fixture.requestCount('/ad-script.js')).toBe(1);
 
     const replaced = parseJsonResult<{
@@ -767,8 +798,7 @@ describe('AdGuard tools with a real extension', () => {
     );
     expect(replacedDomains).toEqual(['example.com']);
 
-    await navigate(host, fixture.adFixtureUrl);
-    await waitForFlag(host, 'fixtureAdLoaded', false);
+    await navigateUntilFlag(host, fixture.adFixtureUrl, 'fixtureAdLoaded', false);
     expect(fixture.requestCount('/ad-script.js')).toBe(1);
   });
 
