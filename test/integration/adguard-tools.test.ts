@@ -706,7 +706,7 @@ describe('AdGuard tools with a real extension', () => {
       }),
     );
     await navigate(host, fixture.adFixtureUrl);
-    expect(await evaluateFlag(host, '__fixtureAdLoaded')).toBe(false);
+    await waitForFlag(host, '__fixtureAdLoaded', false);
     expect(fixture.requestCount('/ad-script.js')).toBe(0);
 
     const setAllowlist = parseJsonResult<{
@@ -746,7 +746,7 @@ describe('AdGuard tools with a real extension', () => {
     expect(activeDomains).toEqual(readAllowlist.domains);
 
     await navigate(host, fixture.adFixtureUrl);
-    expect(await evaluateFlag(host, '__fixtureAdLoaded')).toBe(true);
+    await waitForFlag(host, '__fixtureAdLoaded', true);
     expect(fixture.requestCount('/ad-script.js')).toBe(1);
 
     const replaced = parseJsonResult<{
@@ -768,7 +768,7 @@ describe('AdGuard tools with a real extension', () => {
     expect(replacedDomains).toEqual(['example.com']);
 
     await navigate(host, fixture.adFixtureUrl);
-    expect(await evaluateFlag(host, '__fixtureAdLoaded')).toBe(false);
+    await waitForFlag(host, '__fixtureAdLoaded', false);
     expect(fixture.requestCount('/ad-script.js')).toBe(1);
   });
 
