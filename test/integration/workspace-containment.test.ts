@@ -94,6 +94,14 @@ describe('workspace file containment', () => {
 
     const navigated = await host.callTool('browser_navigate', { url: fixture.uploadUrl });
     expectToolSuccess(navigated, 'navigate');
+    const isolated = await host.callTool('browser_evaluate', {
+      function:
+        '() => document.documentElement.dataset.pageGlobalPresent === "true" && ' +
+        'typeof window.__fixturePageGlobal === "undefined"',
+      format: 'json',
+    });
+    expectToolSuccess(isolated, 'evaluate isolated world');
+    expect(firstText(isolated)).toContain('true');
     const clicked = await host.callTool('browser_click', {
       element: 'file input',
       target: '#file-input',
@@ -102,7 +110,7 @@ describe('workspace file containment', () => {
     const uploaded = await host.callTool('browser_file_upload', { paths: ['/work/upload.txt'] });
     expectToolSuccess(uploaded, 'upload');
     const evaluated = await host.callTool('browser_evaluate', {
-      function: '() => window.__uploadedFile ?? null',
+      function: '() => document.documentElement.dataset.uploadedFile ?? null',
       format: 'json',
     });
     expectToolSuccess(evaluated, 'evaluate uploaded file');
@@ -169,8 +177,7 @@ describe('workspace file containment', () => {
     const cancelled = await host.callTool('browser_file_upload', {});
     expectToolSuccess(cancelled, 'cancel file chooser');
     const evaluated = await host.callTool('browser_evaluate', {
-      function:
-        '() => (typeof window.__uploadedFile === "undefined" ? null : window.__uploadedFile)',
+      function: '() => document.documentElement.dataset.uploadedFile ?? null',
       format: 'json',
     });
     expectToolSuccess(evaluated, 'evaluate uploaded file');

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BrowserContext, Page } from 'playwright';
+import type { BrowserContext, Page } from 'patchright';
 import {
   ExtensionAbortedError,
   ExtensionTimeoutError,
@@ -12,6 +12,7 @@ interface FakePage extends Page {
   closeCalls: number;
   closed: boolean;
   envelopes: Array<{ handlerName: string; type: string; data?: unknown }>;
+  evaluateOptions: unknown[];
 }
 
 function makeFakePage(options: {
@@ -24,6 +25,7 @@ function makeFakePage(options: {
     closeCalls: 0,
     closed: false,
     envelopes: [] as Array<{ handlerName: string; type: string; data?: unknown }>,
+    evaluateOptions: [] as unknown[],
   };
   const page = {
     get gotoUrls() {
@@ -38,6 +40,9 @@ function makeFakePage(options: {
     get envelopes() {
       return state.envelopes;
     },
+    get evaluateOptions() {
+      return state.evaluateOptions;
+    },
     async goto(url: string) {
       if (options.gotoError) {
         throw options.gotoError;
@@ -48,7 +53,8 @@ function makeFakePage(options: {
       state.closeCalls += 1;
       state.closed = true;
     },
-    async evaluate(fn: unknown, arg?: unknown) {
+    async evaluate(fn: unknown, arg?: unknown, evaluateOptions?: unknown) {
+      state.evaluateOptions.push(evaluateOptions);
       if (
         arg !== null &&
         typeof arg === 'object' &&
@@ -108,6 +114,10 @@ describe('ExtensionBridge', () => {
     ]);
     expect(firstPage.closed).toBe(true);
     expect(firstPage.closeCalls).toBe(1);
+    expect(firstPage.evaluateOptions.length).toBeGreaterThan(0);
+    for (const evaluateOptions of firstPage.evaluateOptions) {
+      expect(evaluateOptions).toEqual({ isolatedContext: false });
+    }
 
     await expect(
       bridge.runOperation(async (page) => {
@@ -206,6 +216,10 @@ describe('ExtensionBridge', () => {
     expect(String(rawCalls[0]!.fn)).toContain('chrome.storage.local');
     expect(page.closed).toBe(true);
     expect(page.closeCalls).toBe(1);
+    expect(page.evaluateOptions.length).toBeGreaterThan(0);
+    for (const evaluateOptions of page.evaluateOptions) {
+      expect(evaluateOptions).toEqual({ isolatedContext: false });
+    }
 
     const failing = makeFakePage({
       rawEvaluate: () => ({ 'adguard-settings': {} }),
@@ -370,6 +384,10 @@ describe('ExtensionBridge', () => {
     expect(fnText).toContain('languages');
     expect(page.closed).toBe(true);
     expect(page.closeCalls).toBe(1);
+    expect(page.evaluateOptions.length).toBeGreaterThan(0);
+    for (const evaluateOptions of page.evaluateOptions) {
+      expect(evaluateOptions).toEqual({ isolatedContext: false });
+    }
   });
 
   it('operation page storage and locale reads use the message timeout by default, time out, and close the page', async () => {

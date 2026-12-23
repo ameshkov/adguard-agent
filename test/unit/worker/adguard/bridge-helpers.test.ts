@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { BrowserContext, Page } from 'playwright';
+import type { BrowserContext, Page } from 'patchright';
 import {
   ExtensionAbortedError,
   ExtensionPageLoadError,
@@ -14,7 +14,7 @@ import {
 import { EXTENSION_MESSAGE_TYPES } from '../../../../src/worker/adguard/messages.js';
 
 interface FakePage extends Page {
-  evaluations: Array<{ fn: unknown; arg: unknown }>;
+  evaluations: Array<{ fn: unknown; arg: unknown; options: unknown }>;
   closed: boolean;
 }
 
@@ -22,7 +22,10 @@ function makeFakePage(options: {
   gotoError?: Error;
   evaluate?: (fn: unknown, arg: unknown) => Promise<unknown>;
 }): FakePage {
-  const state = { evaluations: [] as Array<{ fn: unknown; arg: unknown }>, closed: false };
+  const state = {
+    evaluations: [] as Array<{ fn: unknown; arg: unknown; options: unknown }>,
+    closed: false,
+  };
   const page = {
     get evaluations() {
       return state.evaluations;
@@ -38,8 +41,8 @@ function makeFakePage(options: {
     async close() {
       state.closed = true;
     },
-    async evaluate(fn: unknown, arg?: unknown) {
-      state.evaluations.push({ fn, arg });
+    async evaluate(fn: unknown, arg?: unknown, evaluateOptions?: unknown) {
+      state.evaluations.push({ fn, arg, options: evaluateOptions });
       if (options.evaluate) {
         return options.evaluate(fn, arg);
       }
@@ -94,6 +97,7 @@ describe('extension bridge helpers', () => {
       type: 'getOptionsData',
       data: { key: 'value' },
     });
+    expect(page.evaluations[0]!.options).toEqual({ isolatedContext: false });
     expect(page.evaluations[0]!.fn).not.toBe(
       "chrome.runtime.sendMessage({ handlerName: 'app', type: 'getOptionsData' })",
     );

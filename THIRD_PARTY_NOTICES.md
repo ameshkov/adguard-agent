@@ -34,10 +34,10 @@ For an image built with a different `--adguard-version`, the in-image notice nam
 - Version: 4.6.7
 - License: MIT
 
-## Playwright
+## Patchright
 
-- Component: Playwright
-- Version: 1.67.0-alpha-2026-12-17
+- Component: Patchright
+- Version: 1.66.1
 - License: Apache-2.0
 
 ## Playwright MCP
@@ -48,7 +48,7 @@ For an image built with a different `--adguard-version`, the in-image notice nam
 
 ## Chromium
 
-Chromium uses its own open-source license. Direct `Dockerfile` builds without `CHROME_VERSION` install Playwright Chromium under /ms-playwright. `npx adguard-agent prepare` always installs Chrome for Testing under /opt/chrome-for-testing—the latest stable version by default, or the version passed with `--chrome-version`—and uses it as the browser executable.
+Chromium uses its own open-source license. Direct `Dockerfile` builds without `CHROME_VERSION` install Patchright Chromium under /ms-playwright. `npx adguard-agent prepare` always installs Chrome for Testing under /opt/chrome-for-testing—the latest stable version by default, or the version passed with `--chrome-version`—and uses it as the browser executable.
 
 ## Notice Files
 

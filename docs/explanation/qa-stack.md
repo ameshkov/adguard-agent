@@ -34,6 +34,8 @@ is deterministic and does not depend on external sites.
 
 The worker container reaches the fixture server through
 `host.docker.internal`. Built-in AdGuard filter scenarios also map
-`doubleclick.net` to `host-gateway` with `--add-host`, so a known
+`doubleclick.net` to `host-gateway` with `--add-host`. The scenario
+loads `builtin-ad-fixture.html` through `host.docker.internal:8099`, and
+the page requests `gpt.js` through `doubleclick.net:8099`, so the
 blocked request resolves to the local fixture instead of a real site.
 See [Fixtures](../reference/fixtures.md) for the pages and filter lists.

@@ -322,7 +322,7 @@
   },
   {
     "name": "browser_evaluate",
-    "description": "Evaluate JavaScript expression on page or element",
+    "description": "Evaluate JavaScript on the page or element in an isolated world. The isolated world shares the DOM with the page but not the page JavaScript environment. Page-defined globals, functions, and framework state are not visible, and global assignments do not affect page scripts. DOM APIs and standard browser APIs work.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -336,7 +336,7 @@
         },
         "function": {
           "type": "string",
-          "description": "() => { /* code */ } or (element) => { /* code */ } when element is provided"
+          "description": "() => { /* code */ } or (element) => { /* code */ } when element is provided. Runs in an isolated world without access to page JavaScript globals."
         },
         "filename": {
           "description": "File name to save the result to. Relative file names are resolved against the workspace root. If not provided, result is returned as text.",

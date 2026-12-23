@@ -10,7 +10,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { chromium, type BrowserContext, type Page } from 'playwright';
+import { chromium, type BrowserContext, type Page } from 'patchright';
 import { PACKAGE_VERSION } from '../../../src/shared/types.js';
 import { createBrowserManager } from '../../../src/worker/browser.js';
 import {
@@ -23,6 +23,7 @@ interface FakePage extends Page {
   urls: string[];
   closeCalls: number;
   evaluateEnvelopes: unknown[];
+  evaluateOptions: unknown[];
   closed: boolean;
 }
 
@@ -36,6 +37,7 @@ function makeFakePage(options: {
     urls: [] as string[],
     closeCalls: 0,
     evaluateEnvelopes: [] as unknown[],
+    evaluateOptions: [] as unknown[],
     closed: false,
   };
   const page = {
@@ -47,6 +49,9 @@ function makeFakePage(options: {
     },
     get evaluateEnvelopes() {
       return state.evaluateEnvelopes;
+    },
+    get evaluateOptions() {
+      return state.evaluateOptions;
     },
     get closed() {
       return state.closed;
@@ -61,8 +66,9 @@ function makeFakePage(options: {
       state.closeCalls += 1;
       state.closed = true;
     },
-    async evaluate(_fn: unknown, arg?: unknown) {
+    async evaluate(_fn: unknown, arg?: unknown, evaluateOptions?: unknown) {
       state.evaluateEnvelopes.push(arg);
+      state.evaluateOptions.push(evaluateOptions);
       options.onEvaluate?.(arg as { handlerName: string; type: string; data?: unknown });
       const next = responses.length > 1 ? responses.shift() : responses[0];
       if (next instanceof Error) {
@@ -675,6 +681,7 @@ describe('BrowserManager', () => {
     });
     expect(readdirSync(successRoot)).toEqual(['meta.json']);
     expect(successContext.page.closed).toBe(true);
+    expect(successContext.page.evaluateOptions).toContainEqual({ isolatedContext: false });
   });
 
   it('ensureReady migrates an older persistent profile before launch and writes updated metadata after readiness', async () => {

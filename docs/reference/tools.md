@@ -24,6 +24,19 @@ worker, stops the attached container by its pinned ID, waits for removal,
 and returns `[outcome_unknown]` when the outcome cannot be verified. See
 [session lifecycle](../explanation/session-lifecycle.md).
 
+## Browser evaluation context
+
+The worker runs `browser_evaluate` in an isolated JavaScript world. The
+isolated world shares the DOM with the page or element, but not the page
+JavaScript environment. Page-defined globals, functions, and framework
+state are not visible. Assignments to globals do not affect page scripts.
+DOM APIs and standard browser APIs such as `fetch` and timers work. The tool
+description states this behavior.
+
+The AdGuard extension bridge runs in the extension page main world because
+`chrome.runtime`, `chrome.storage`, and `chrome.i18n` are available only
+there.
+
 ## AdGuard tools
 
 All AdGuard tools reject unknown input fields. Limits are enforced before

@@ -47,13 +47,13 @@ Scenario: File upload reads only from the mounted workspace
   When I navigate to `http://host.docker.internal:8099/upload.html`
   And I click the file input at `#file-input`
   And I call `browser_file_upload` with `{"paths":["/work/upload.txt"]}`
-  And I evaluate `() => window.__uploadedFile`
+  And I evaluate `() => document.documentElement.dataset.uploadedFile`
   Then the evaluation returns `upload.txt`
   When I click the file input again
   And I call `browser_file_upload` with `{"paths":["/etc/hostname"]}`
   Then the result is an error
   When I cancel the file chooser with `browser_file_upload` and empty arguments
-  And I evaluate `() => window.__uploadedFile`
+  And I evaluate `() => document.documentElement.dataset.uploadedFile`
   Then the evaluation still returns `upload.txt`
 
 @TC-BROWSER-5

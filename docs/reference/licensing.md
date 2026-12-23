@@ -14,7 +14,7 @@ Written offer: the complete corresponding source code for the unmodified AdGuard
 
 For an image built with a different `--adguard-version`, the in-image notice names that version's source tree and archive checksum.
 
-Playwright and Playwright MCP are Apache-2.0. Chromium uses its own open-source license. Direct `Dockerfile` builds without `CHROME_VERSION` contain Playwright Chromium at `/ms-playwright`. `npx adguard-agent prepare` always installs Chrome for Testing under `/opt/chrome-for-testing`—the latest stable version by default, or the version passed with `--chrome-version`—and uses it as the browser executable.
+Patchright and Playwright MCP are Apache-2.0. Chromium uses its own open-source license. Direct `Dockerfile` builds without `CHROME_VERSION` contain Patchright Chromium at `/ms-playwright`. `npx adguard-agent prepare` always installs Chrome for Testing under `/opt/chrome-for-testing`—the latest stable version by default, or the version passed with `--chrome-version`—and uses it as the browser executable.
 
 The worker image contains `/app/LICENSE` and `/app/THIRD_PARTY_NOTICES.md`. See `THIRD_PARTY_NOTICES.md` for notices covering the bundled browser and extension components and direct production dependencies.
 

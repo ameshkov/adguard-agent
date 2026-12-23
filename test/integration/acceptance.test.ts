@@ -132,7 +132,7 @@ async function navigate(host: HostHandle, url: string): Promise<void> {
 
 async function evaluateFlag(host: HostHandle, flag: string): Promise<boolean> {
   const result = await host.callTool('browser_evaluate', {
-    function: '() => Boolean(window.' + flag + ')',
+    function: '() => document.documentElement.dataset[' + JSON.stringify(flag) + '] === "true"',
     format: 'json',
   });
   expect(result.isError, JSON.stringify(result)).not.toBe(true);
@@ -159,7 +159,7 @@ async function waitForFlag(
     }
     if (Date.now() >= deadline) {
       throw new Error(
-        'Timed out waiting for window.' +
+        'Timed out waiting for data flag ' +
           flag +
           ' to be ' +
           String(expected) +
@@ -343,7 +343,7 @@ describe('acceptance', () => {
     expect(added.persisted).toBe(true);
     expect(added.applied).toBe('confirmed');
     await navigate(host1, fixture.adFixtureUrl);
-    expect(await evaluateFlag(host1, '__fixtureAdLoaded')).toBe(false);
+    expect(await evaluateFlag(host1, 'fixtureAdLoaded')).toBe(false);
     expect(fixture.requestCount('/ad-script.js')).toBe(0);
 
     const removed = parseJsonResult<{ removed: string[] }>(
@@ -351,7 +351,7 @@ describe('acceptance', () => {
     );
     expect(removed.removed).toEqual([rule]);
     await navigate(host1, fixture.adFixtureUrl);
-    await waitForFlag(host1, '__fixtureAdLoaded', true);
+    await waitForFlag(host1, 'fixtureAdLoaded', true);
     expect(fixture.requestCount('/ad-script.js')).toBe(1);
 
     parseJsonResult(await host1.callTool('adguard_add_user_rules', { rules: [rule] }));
@@ -364,7 +364,7 @@ describe('acceptance', () => {
     expect(persisted.rules).toContain(rule);
     const countBefore = fixture.requestCount('/ad-script.js');
     await navigate(host2, fixture.adFixtureUrl);
-    expect(await evaluateFlag(host2, '__fixtureAdLoaded')).toBe(false);
+    expect(await evaluateFlag(host2, 'fixtureAdLoaded')).toBe(false);
     expect(fixture.requestCount('/ad-script.js')).toBe(countBefore);
     await closeWithBrowserClose(host2, sessionName);
   }, 240_000);
@@ -1052,7 +1052,7 @@ describe('acceptance', () => {
     expect(uploaded.isError, JSON.stringify(uploaded)).not.toBe(true);
     const evaluated = record(
       await host.callTool('browser_evaluate', {
-        function: '() => window.__uploadedFile ?? null',
+        function: '() => document.documentElement.dataset.uploadedFile ?? null',
         format: 'json',
       }),
     );
@@ -1072,7 +1072,7 @@ describe('acceptance', () => {
     expect(cancelled.isError, JSON.stringify(cancelled)).not.toBe(true);
     const stillUploaded = record(
       await host.callTool('browser_evaluate', {
-        function: '() => window.__uploadedFile ?? null',
+        function: '() => document.documentElement.dataset.uploadedFile ?? null',
         format: 'json',
       }),
     );

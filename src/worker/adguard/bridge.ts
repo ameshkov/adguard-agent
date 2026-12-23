@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from 'playwright';
+import type { BrowserContext, Page } from 'patchright';
 import {
   EXTENSION_HANDLER_NAME,
   EXTENSION_MESSAGE_TYPES,
@@ -171,22 +171,26 @@ export async function sendExtensionMessage<T = unknown>(
   });
   try {
     const result = await Promise.race([
-      page.evaluate((message) => {
-        const chromeApi = (
-          globalThis as {
-            chrome?: {
-              runtime?: {
-                sendMessage?: (payload: unknown) => unknown;
+      page.evaluate(
+        (message) => {
+          const chromeApi = (
+            globalThis as {
+              chrome?: {
+                runtime?: {
+                  sendMessage?: (payload: unknown) => unknown;
+                };
               };
-            };
+            }
+          ).chrome;
+          const runtime = chromeApi?.runtime;
+          if (!runtime || typeof runtime.sendMessage !== 'function') {
+            return Promise.reject(new Error('chrome.runtime.sendMessage is unavailable'));
           }
-        ).chrome;
-        const runtime = chromeApi?.runtime;
-        if (!runtime || typeof runtime.sendMessage !== 'function') {
-          return Promise.reject(new Error('chrome.runtime.sendMessage is unavailable'));
-        }
-        return Promise.resolve(runtime.sendMessage(message));
-      }, envelope),
+          return Promise.resolve(runtime.sendMessage(message));
+        },
+        envelope,
+        { isolatedContext: false },
+      ),
       timeoutPromise,
       abortPromise,
     ]);
@@ -415,24 +419,28 @@ export function createExtensionBridge(options: ExtensionBridgeOptions): Extensio
               timeoutMs: readOptions.timeoutMs ?? options.messageTimeoutMs,
               signal: readOptions.signal ?? runSignal,
               evaluate: () =>
-                openedPage.evaluate((requestedKeys) => {
-                  const chromeApi = (
-                    globalThis as {
-                      chrome?: {
-                        storage?: {
-                          local?: {
-                            get?: (keys?: unknown) => unknown;
+                openedPage.evaluate(
+                  (requestedKeys) => {
+                    const chromeApi = (
+                      globalThis as {
+                        chrome?: {
+                          storage?: {
+                            local?: {
+                              get?: (keys?: unknown) => unknown;
+                            };
                           };
                         };
-                      };
+                      }
+                    ).chrome;
+                    const local = chromeApi?.storage?.local;
+                    if (!local || typeof local.get !== 'function') {
+                      return Promise.reject(new Error('chrome.storage.local.get is unavailable'));
                     }
-                  ).chrome;
-                  const local = chromeApi?.storage?.local;
-                  if (!local || typeof local.get !== 'function') {
-                    return Promise.reject(new Error('chrome.storage.local.get is unavailable'));
-                  }
-                  return Promise.resolve(local.get(requestedKeys ?? null));
-                }, keys ?? null),
+                    return Promise.resolve(local.get(requestedKeys ?? null));
+                  },
+                  keys ?? null,
+                  { isolatedContext: false },
+                ),
             });
             if (typeof result === 'object' && result !== null && !Array.isArray(result)) {
               return result as Record<string, unknown>;
@@ -447,37 +455,41 @@ export function createExtensionBridge(options: ExtensionBridgeOptions): Extensio
               timeoutMs: readOptions.timeoutMs ?? options.messageTimeoutMs,
               signal: readOptions.signal ?? runSignal,
               evaluate: () =>
-                openedPage.evaluate(() => {
-                  const chromeApi = (
-                    globalThis as {
-                      chrome?: {
-                        i18n?: {
-                          getUILanguage?: () => unknown;
+                openedPage.evaluate(
+                  () => {
+                    const chromeApi = (
+                      globalThis as {
+                        chrome?: {
+                          i18n?: {
+                            getUILanguage?: () => unknown;
+                          };
                         };
-                      };
-                    }
-                  ).chrome;
-                  const uiLanguage =
-                    typeof chromeApi?.i18n?.getUILanguage === 'function'
-                      ? chromeApi.i18n.getUILanguage()
-                      : '';
-                  const nav = (
-                    globalThis as {
-                      navigator?: {
-                        languages?: ArrayLike<unknown>;
-                        language?: unknown;
-                      };
-                    }
-                  ).navigator;
-                  const raw = nav?.languages ?? [nav?.language];
-                  const languages = Array.from(raw ?? []).filter(
-                    (value): value is string => typeof value === 'string',
-                  );
-                  return {
-                    uiLanguage: typeof uiLanguage === 'string' ? uiLanguage : '',
-                    languages,
-                  };
-                }),
+                      }
+                    ).chrome;
+                    const uiLanguage =
+                      typeof chromeApi?.i18n?.getUILanguage === 'function'
+                        ? chromeApi.i18n.getUILanguage()
+                        : '';
+                    const nav = (
+                      globalThis as {
+                        navigator?: {
+                          languages?: ArrayLike<unknown>;
+                          language?: unknown;
+                        };
+                      }
+                    ).navigator;
+                    const raw = nav?.languages ?? [nav?.language];
+                    const languages = Array.from(raw ?? []).filter(
+                      (value): value is string => typeof value === 'string',
+                    );
+                    return {
+                      uiLanguage: typeof uiLanguage === 'string' ? uiLanguage : '',
+                      languages,
+                    };
+                  },
+                  undefined,
+                  { isolatedContext: false },
+                ),
             });
             if (typeof result !== 'object' || result === null) {
               return { uiLanguage: '', languages: [] };

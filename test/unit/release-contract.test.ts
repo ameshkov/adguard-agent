@@ -81,7 +81,7 @@ describe('release contract', () => {
     }
     expect(notices).toContain('unmodified');
     expect(notices).toContain('/opt/adguard');
-    expect(notices).toContain('1.67.0-alpha-2026-12-17');
+    expect(notices).toContain('1.66.1');
     expect(notices).toContain('0.0.88');
     expect(notices).toContain('/app/LICENSE');
     expect(notices).toContain('/app/THIRD_PARTY_NOTICES.md');

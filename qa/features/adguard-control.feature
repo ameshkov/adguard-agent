@@ -20,17 +20,17 @@ Scenario: Fresh session reports ready extension status
 Scenario: User rule blocks the fixture script and removal restores it
   Given a fresh temporary session
   When I navigate to `http://host.docker.internal:8099/ad-fixture.html?run=before`
-  And I evaluate `() => window.__fixtureAdLoaded`
+  And I evaluate `() => Boolean(document.documentElement.dataset.fixtureAdLoaded)`
   Then the evaluation returns `true`
   When I call `adguard_add_user_rules` with `{"rules":["||host.docker.internal^$script"]}`
   Then the result reports `added` containing `||host.docker.internal^$script`, an empty `skipped`, `persisted: true`, and `applied: "confirmed"`
   When I navigate to `http://host.docker.internal:8099/ad-fixture.html?run=blocked`
-  And I evaluate `() => window.__fixtureAdLoaded`
+  And I evaluate `() => Boolean(document.documentElement.dataset.fixtureAdLoaded)`
   Then the evaluation returns `false`
   When I call `adguard_remove_user_rules` with `{"rules":["||host.docker.internal^$script"]}`
   Then the result reports `removed` containing the rule, an empty `notFound`, `persisted: true`, and `applied: "confirmed"`
   When I navigate to `http://host.docker.internal:8099/ad-fixture.html?run=removed`
-  And I evaluate `() => window.__fixtureAdLoaded`
+  And I evaluate `() => Boolean(document.documentElement.dataset.fixtureAdLoaded)`
   Then the evaluation returns `true`
 
 @TC-ADGUARD-3
@@ -39,12 +39,12 @@ Scenario: Protection pause and resume change blocking behavior
   When I call `adguard_set_protection` with `{"enabled":false}`
   Then the result reports `protectionEnabled: false`, `persisted: true`, `applied: "unverified"`, and a note that AdGuard reloads the active tab
   When I navigate to `http://host.docker.internal:8099/ad-fixture.html?run=paused`
-  And I evaluate `() => window.__fixtureAdLoaded`
+  And I evaluate `() => Boolean(document.documentElement.dataset.fixtureAdLoaded)`
   Then the evaluation returns `true`
   When I call `adguard_set_protection` with `{"enabled":true}`
   Then the result reports `protectionEnabled: true`, `persisted: true`, and `applied: "unverified"`
   When I navigate to `http://host.docker.internal:8099/ad-fixture.html?run=resumed`
-  And I evaluate `() => window.__fixtureAdLoaded`
+  And I evaluate `() => Boolean(document.documentElement.dataset.fixtureAdLoaded)`
   Then the evaluation returns `false`
 
 @TC-ADGUARD-4
@@ -71,7 +71,7 @@ Scenario: Custom filter add, duplicate refusal, blocking, and removal
   When I call `adguard_get_filters` with `{"includeDisabled":true}`
   Then the result contains a custom filter with that id and URL
   When I navigate to `http://host.docker.internal:8099/ad-fixture.html?run=custom-filter`
-  And I evaluate `() => window.__fixtureAdLoaded`
+  And I evaluate `() => Boolean(document.documentElement.dataset.fixtureAdLoaded)`
   Then the evaluation returns `false`
   When I call `adguard_add_custom_filter` with the same URL again
   Then the result is an error with text starting `[conflict]` and mentions the existing filter id
@@ -80,24 +80,24 @@ Scenario: Custom filter add, duplicate refusal, blocking, and removal
   When I call `adguard_get_filters` with `{"includeDisabled":true}`
   Then the custom filter is absent
   When I navigate to `http://host.docker.internal:8099/ad-fixture.html?run=removed-filter`
-  And I evaluate `() => window.__fixtureAdLoaded`
+  And I evaluate `() => Boolean(document.documentElement.dataset.fixtureAdLoaded)`
   Then the evaluation returns `true`
 
 @TC-ADGUARD-6
 Scenario: Built-in filter disable and enable change real blocking
   Given a fresh temporary session started with `--add-host doubleclick.net:host-gateway`
-  When I navigate to `http://doubleclick.net:8099/builtin-ad-fixture.html?run=before`
-  And I evaluate `() => window.__builtinAdLoaded`
+  When I navigate to `http://host.docker.internal:8099/builtin-ad-fixture.html?run=before`
+  And I evaluate `() => Boolean(document.documentElement.dataset.builtinAdLoaded)`
   Then the evaluation returns `false`
   When I call `adguard_set_filter_enabled` with `{"filterId":2,"enabled":false}`
   Then the result reports `filterId: 2`, `enabled: false`, and `persisted: true`
-  When I navigate to `http://doubleclick.net:8099/builtin-ad-fixture.html?run=disabled`
-  And I evaluate `() => window.__builtinAdLoaded`
+  When I navigate to `http://host.docker.internal:8099/builtin-ad-fixture.html?run=disabled`
+  And I evaluate `() => Boolean(document.documentElement.dataset.builtinAdLoaded)`
   Then the evaluation returns `true`
   When I call `adguard_set_filter_enabled` with `{"filterId":2,"enabled":true}`
   Then the result reports `filterId: 2`, `enabled: true`, `persisted: true`, and `applied: "confirmed"`
-  When I navigate to `http://doubleclick.net:8099/builtin-ad-fixture.html?run=enabled`
-  And I evaluate `() => window.__builtinAdLoaded`
+  When I navigate to `http://host.docker.internal:8099/builtin-ad-fixture.html?run=enabled`
+  And I evaluate `() => Boolean(document.documentElement.dataset.builtinAdLoaded)`
   Then the evaluation returns `false`
 
 @TC-ADGUARD-7
@@ -106,12 +106,12 @@ Scenario: Allowlist overrides blocking and replacement restores it
   When I call `adguard_set_allowlist` with `{"domains":["host.docker.internal"]}`
   Then the result reports `mode: "allowlist"`, a normalized domain `host.docker.internal`, `persisted: true`, and `applied: "confirmed"`
   When I navigate to `http://host.docker.internal:8099/ad-fixture.html?run=allowed`
-  And I evaluate `() => window.__fixtureAdLoaded`
+  And I evaluate `() => Boolean(document.documentElement.dataset.fixtureAdLoaded)`
   Then the evaluation returns `true`
   When I call `adguard_set_allowlist` with `{"domains":["example.com"]}`
   Then the result reports `mode: "allowlist"` and a normalized domain `example.com`
   When I navigate to `http://host.docker.internal:8099/ad-fixture.html?run=not-allowed`
-  And I evaluate `() => window.__fixtureAdLoaded`
+  And I evaluate `() => Boolean(document.documentElement.dataset.fixtureAdLoaded)`
   Then the evaluation returns `false`
   When I call `adguard_get_allowlist` with `{}`
   Then the result reports `mode: "allowlist"` and domains containing only `example.com`
@@ -145,5 +145,5 @@ Scenario: Full reset restores the extension to defaults
   When I call `adguard_get_filters` with `{"includeDisabled":true}`
   Then no custom filter remains
   When I navigate to `http://host.docker.internal:8099/ad-fixture.html?run=reset`
-  And I evaluate `() => window.__fixtureAdLoaded`
+  And I evaluate `() => Boolean(document.documentElement.dataset.fixtureAdLoaded)`
   Then the evaluation returns `true`

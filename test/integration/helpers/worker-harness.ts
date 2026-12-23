@@ -287,13 +287,17 @@ const frontServer = http.createServer((req, res) => {
         const rawKeys = requestUrl.searchParams.get('keys');
         const keys = rawKeys === null ? null : JSON.parse(rawKeys);
         const result = await withPopup((page) =>
-          page.evaluate((requestedKeys) => {
-            const local = globalThis.chrome?.storage?.local;
-            if (!local || typeof local.get !== 'function') {
-              return Promise.reject(new Error('chrome.storage.local.get is unavailable'));
-            }
-            return Promise.resolve(local.get(requestedKeys));
-          }, keys),
+          page.evaluate(
+            (requestedKeys) => {
+              const local = globalThis.chrome?.storage?.local;
+              if (!local || typeof local.get !== 'function') {
+                return Promise.reject(new Error('chrome.storage.local.get is unavailable'));
+              }
+              return Promise.resolve(local.get(requestedKeys));
+            },
+            keys,
+            { isolatedContext: false },
+          ),
         );
         sendJson(
           res,
@@ -309,13 +313,17 @@ const frontServer = http.createServer((req, res) => {
             ? body.values
             : body;
         await withPopup((page) =>
-          page.evaluate((toWrite) => {
-            const local = globalThis.chrome?.storage?.local;
-            if (!local || typeof local.set !== 'function') {
-              return Promise.reject(new Error('chrome.storage.local.set is unavailable'));
-            }
-            return Promise.resolve(local.set(toWrite));
-          }, values),
+          page.evaluate(
+            (toWrite) => {
+              const local = globalThis.chrome?.storage?.local;
+              if (!local || typeof local.set !== 'function') {
+                return Promise.reject(new Error('chrome.storage.local.set is unavailable'));
+              }
+              return Promise.resolve(local.set(toWrite));
+            },
+            values,
+            { isolatedContext: false },
+          ),
         );
         sendJson(res, 200, { ok: true });
         return;
@@ -354,20 +362,24 @@ const frontServer = http.createServer((req, res) => {
         return;
       }
       const result = await withPopup((page) =>
-        page.evaluate(() => {
-          const chromeApi = globalThis.chrome;
-          const uiLanguage =
-            typeof chromeApi?.i18n?.getUILanguage === 'function'
-              ? chromeApi.i18n.getUILanguage()
-              : '';
-          const nav = globalThis.navigator;
-          const raw = nav?.languages ?? [nav?.language];
-          const languages = Array.from(raw ?? []).filter((value) => typeof value === 'string');
-          return {
-            uiLanguage: typeof uiLanguage === 'string' ? uiLanguage : '',
-            languages,
-          };
-        }),
+        page.evaluate(
+          () => {
+            const chromeApi = globalThis.chrome;
+            const uiLanguage =
+              typeof chromeApi?.i18n?.getUILanguage === 'function'
+                ? chromeApi.i18n.getUILanguage()
+                : '';
+            const nav = globalThis.navigator;
+            const raw = nav?.languages ?? [nav?.language];
+            const languages = Array.from(raw ?? []).filter((value) => typeof value === 'string');
+            return {
+              uiLanguage: typeof uiLanguage === 'string' ? uiLanguage : '',
+              languages,
+            };
+          },
+          undefined,
+          { isolatedContext: false },
+        ),
       );
       sendJson(res, 200, result || { uiLanguage: '', languages: [] });
       return;

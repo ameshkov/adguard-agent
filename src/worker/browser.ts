@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { chromium, type BrowserContext, type Page, type Worker } from 'playwright';
+import { chromium, type BrowserContext, type Page, type Worker } from 'patchright';
 import { DEFAULT_EXTENSION_DIR, DEFAULT_PROFILE_DIR, PACKAGE_VERSION } from '../shared/types.js';
 import {
   ExtensionAbortedError,
@@ -161,14 +161,18 @@ function raceWithAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> 
 
 async function readExtensionVersion(popup: Page): Promise<string> {
   try {
-    const version = await popup.evaluate(() => {
-      const candidate = (
-        globalThis as unknown as {
-          chrome?: { runtime?: { getManifest?: () => { version?: unknown } } };
-        }
-      ).chrome;
-      return candidate?.runtime?.getManifest?.()?.version;
-    });
+    const version = await popup.evaluate(
+      () => {
+        const candidate = (
+          globalThis as unknown as {
+            chrome?: { runtime?: { getManifest?: () => { version?: unknown } } };
+          }
+        ).chrome;
+        return candidate?.runtime?.getManifest?.()?.version;
+      },
+      undefined,
+      { isolatedContext: false },
+    );
     if (typeof version === 'string' && version.length > 0) {
       return version;
     }

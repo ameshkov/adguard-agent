@@ -11,7 +11,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { BrowserContext } from 'playwright';
+import type { BrowserContext } from 'patchright';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import {
@@ -302,6 +302,39 @@ describe('Playwright bridge', () => {
     expect(isHiddenPlaywrightTool('webmcp_submit')).toBe(true);
     expect(isHiddenPlaywrightTool('browser_navigate')).toBe(false);
     expect(filterPlaywrightTools(tools).map((tool) => tool.name)).toEqual(['browser_navigate']);
+  });
+
+  it('describes isolated-world evaluation for browser_evaluate without changing other tools', () => {
+    const tools: Tool[] = [
+      {
+        name: 'browser_evaluate',
+        description: 'Evaluate JavaScript expression on page or element',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            function: { type: 'string', description: 'old function description' },
+            format: { type: 'string', enum: ['json', 'string', 'default'] },
+          },
+          required: ['function'],
+        },
+      },
+      {
+        name: 'browser_navigate',
+        description: 'Navigate',
+        inputSchema: { type: 'object', properties: {} },
+      },
+    ];
+    const filtered = filterPlaywrightTools(tools);
+    const evaluateTool = filtered.find((tool) => tool.name === 'browser_evaluate');
+    expect(evaluateTool?.description).toContain('isolated world');
+    expect(evaluateTool?.description).toContain('Page-defined globals');
+    expect(evaluateTool?.description).toContain('DOM APIs');
+    const schema = JSON.stringify(evaluateTool?.inputSchema);
+    expect(schema).toContain('without access to page JavaScript globals');
+    expect(schema).toContain('"format":{"type":"string","enum":["json","string","default"]}');
+    expect(evaluateTool?.inputSchema.required).toEqual(['function']);
+    expect(filtered.find((tool) => tool.name === 'browser_navigate')?.description).toBe('Navigate');
+    expect(tools[0]?.description).toBe('Evaluate JavaScript expression on page or element');
   });
 
   it('callTool rejects hidden names without contacting the embedded connection', async () => {

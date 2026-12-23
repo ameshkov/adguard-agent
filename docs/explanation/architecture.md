@@ -68,12 +68,20 @@ protocol stays behind `src/worker/adguard/bridge.ts` and
 ## Shared browser context
 
 Each worker session has one Chromium persistent context with the
-extension loaded. Playwright tools and AdGuard tools use that same
-context, so a user rule, filter setting, or protection change affects
-the pages opened through the Playwright tools. The worker serializes
-all tool calls through `SerialQueue`. A second host attached to the same
-worker shares the browser and extension state, and its calls enter the
-same queue.
+extension loaded. The worker launches and drives Chromium with Patchright
+instead of Playwright. Patchright removes Playwright automation flags and
+CDP leaks while keeping the Playwright API. Patchright runs JavaScript
+evaluation from the automation API in an isolated world by default. The
+worker keeps this default for `browser_evaluate`: the evaluated code
+shares the DOM with page scripts but not their JavaScript globals. The
+AdGuard extension bridge passes `isolatedContext: false` so it runs in the
+extension page main world and can use `chrome.runtime`,
+`chrome.storage`, and `chrome.i18n`. Playwright tools and AdGuard tools
+use that same context, so a user rule, filter setting, or protection
+change affects the pages opened through the Playwright tools. The worker
+serializes all tool calls through `SerialQueue`. A second host attached to
+the same worker shares the browser and extension state, and its calls
+enter the same queue.
 
 The queue supports cancellation before dispatch and deadlines for active
 calls. A call cancelled before it starts returns `[cancelled]` without

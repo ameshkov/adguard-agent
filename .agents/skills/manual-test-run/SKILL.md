@@ -114,8 +114,10 @@ the exact commands):
   `[docker_unavailable]`, `[session_config_mismatch]`,
   `[outcome_unknown]`, etc.).
 - **Real page behavior** — navigate the session browser to the fixture
-  server at `http://host.docker.internal:8099` and evaluate flags such
-  as `window.__fixtureAdLoaded` or `window.__builtinAdLoaded`.
+  server at `http://host.docker.internal:8099` and evaluate DOM markers
+  such as `document.documentElement.dataset.fixtureAdLoaded` or
+  `document.documentElement.dataset.builtinAdLoaded`. The `browser_evaluate`
+  tool runs in an isolated world and cannot read page JavaScript globals.
   Remember each helper invocation exits its host but leaves the container
   and browser state running; the next invocation attaches to it.
 - **Browser files and containment** — check screenshots and uploaded
@@ -228,7 +230,10 @@ containers, and scratch directories.
   verdict after it. Keep the case list authoritative (`--list`) and
   check alignment afterwards.
 - **Built-in filter mapping** — `TC-ADGUARD-6` needs
-  `--add-host doubleclick.net:host-gateway` at session start.
+  `--add-host doubleclick.net:host-gateway` at session start. Load the
+  fixture page through `host.docker.internal:8099`. Use `doubleclick.net`
+  only for the page's `gpt.js` request; filter 2 blocks it as a top-level
+  page.
 
 ## Reference files
 

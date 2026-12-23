@@ -1,1 +1,1 @@
-window.__fixtureAdLoaded = true;
+document.documentElement.dataset.fixtureAdLoaded = 'true';

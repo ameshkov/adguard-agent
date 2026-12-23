@@ -1,1 +1,1 @@
-window.__builtinAdLoaded = true;
+document.documentElement.dataset.builtinAdLoaded = 'true';

@@ -14,6 +14,15 @@ and this project adheres to
   `skills/` for composing, testing, and categorizing AdGuard filter rules,
   and documented installing it alongside the MCP server in the README.
 
+### Changed
+
+- Switched the worker from Playwright to Patchright 1.66.1. Patchright
+  removes Playwright automation flags and CDP leaks while the worker keeps
+  the Playwright MCP tools and the AdGuard extension bridge. The worker
+  image now installs Patchright Chromium. `browser_evaluate` now runs in an
+  isolated JavaScript world that shares the DOM but not page JavaScript
+  globals. The tool description documents this behavior.
+
 ## [v0.1.4] - 2026-12-23
 
 ### Fixed

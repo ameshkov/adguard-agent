@@ -4,7 +4,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { createConnection } from '@playwright/mcp';
-import type { BrowserContext } from 'playwright';
+import type { BrowserContext } from 'patchright';
 import { PACKAGE_VERSION, type ToolResult } from '../shared/types.js';
 
 /**
@@ -46,15 +46,57 @@ function ensurePlaywrightOutputGitignore(outputDir: string, workspaceDir: string
   }
 }
 
+const BROWSER_EVALUATE_DESCRIPTION =
+  'Evaluate JavaScript on the page or element in an isolated world. ' +
+  'The isolated world shares the DOM with the page but not the page JavaScript environment. ' +
+  'Page-defined globals, functions, and framework state are not visible, and global assignments ' +
+  'do not affect page scripts. DOM APIs and standard browser APIs work.';
+
+const BROWSER_EVALUATE_FUNCTION_DESCRIPTION =
+  '() => { /* code */ } or (element) => { /* code */ } when element is provided. ' +
+  'Runs in an isolated world without access to page JavaScript globals.';
+
 export function isHiddenPlaywrightTool(name: string): boolean {
   return name === 'browser_run_code_unsafe' || name.startsWith('webmcp_');
 }
 
+function withIsolatedEvaluationDescription(tool: Tool): Tool {
+  if (tool.name !== 'browser_evaluate') {
+    return tool;
+  }
+  const properties: Record<string, unknown> = {};
+  if (typeof tool.inputSchema.properties === 'object' && tool.inputSchema.properties !== null) {
+    Object.assign(properties, tool.inputSchema.properties);
+  }
+  const functionProperty =
+    typeof properties.function === 'object' && properties.function !== null
+      ? (properties.function as Record<string, unknown>)
+      : { type: 'string' };
+  return {
+    ...tool,
+    description: BROWSER_EVALUATE_DESCRIPTION,
+    inputSchema: {
+      ...tool.inputSchema,
+      properties: {
+        ...properties,
+        function: {
+          ...functionProperty,
+          description: BROWSER_EVALUATE_FUNCTION_DESCRIPTION,
+        },
+      },
+    },
+  };
+}
+
 export function filterPlaywrightTools(tools: Tool[]): Tool[] {
-  return tools.filter((tool) => !isHiddenPlaywrightTool(tool.name));
+  return tools
+    .filter((tool) => !isHiddenPlaywrightTool(tool.name))
+    .map(withIsolatedEvaluationDescription);
 }
 
 type PlaywrightServer = Awaited<ReturnType<typeof createConnection>>;
+
+type PlaywrightContextGetter = NonNullable<Parameters<typeof createConnection>[1]>;
 
 type PlaywrightConnectionFactory = (
   config: Parameters<typeof createConnection>[0],
@@ -84,7 +126,10 @@ export async function createPlaywrightBridge(
   const outputDir = path.join(workspaceDir, PLAYWRIGHT_OUTPUT_DIR_NAME);
   process.chdir(workspaceDir);
   const factory: PlaywrightConnectionFactory =
-    options.createConnection ?? ((config, getContext) => createConnection(config, getContext));
+    options.createConnection ??
+    ((config, getContext) =>
+      // Patchright builds a Playwright-compatible context, but its types come from a different package.
+      createConnection(config, getContext as unknown as PlaywrightContextGetter));
   const server = await factory({ ...PLAYWRIGHT_MCP_CONFIG, outputDir }, options.getContext);
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'adguard-agent-worker', version: PACKAGE_VERSION });

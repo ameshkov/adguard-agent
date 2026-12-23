@@ -116,7 +116,7 @@ async function navigate(host: HostHandle, url: string): Promise<void> {
 
 async function evaluateFlag(host: HostHandle, flag: string): Promise<boolean> {
   const result = await host.callTool('browser_evaluate', {
-    function: '() => Boolean(window.' + flag + ')',
+    function: '() => document.documentElement.dataset[' + JSON.stringify(flag) + '] === "true"',
     format: 'json',
   });
   expect(result.isError).not.toBe(true);
@@ -148,7 +148,7 @@ async function waitForFlag(
     }
     if (Date.now() >= deadline) {
       throw new Error(
-        'Timed out waiting for window.' +
+        'Timed out waiting for data flag ' +
           flag +
           ' to be ' +
           String(expected) +
@@ -350,7 +350,7 @@ describe('AdGuard tools with a real extension', () => {
     expect(read.lines).toEqual([blockRule, otherRule]);
 
     await navigate(host, fixture.adFixtureUrl);
-    expect(await evaluateFlag(host, '__fixtureAdLoaded')).toBe(false);
+    expect(await evaluateFlag(host, 'fixtureAdLoaded')).toBe(false);
     expect(fixture.requestCount('/ad-script.js')).toBe(0);
 
     const removed = parseJsonResult<{
@@ -368,7 +368,7 @@ describe('AdGuard tools with a real extension', () => {
     expect(await worker.readPersistedUserRules()).toBe(otherRule);
 
     await navigate(host, fixture.adFixtureUrl);
-    expect(await evaluateFlag(host, '__fixtureAdLoaded')).toBe(true);
+    expect(await evaluateFlag(host, 'fixtureAdLoaded')).toBe(true);
     expect(fixture.requestCount('/ad-script.js')).toBe(1);
   });
 
@@ -404,7 +404,7 @@ describe('AdGuard tools with a real extension', () => {
     const blockRule = '||host.docker.internal^$script';
     parseJsonResult(await host.callTool('adguard_add_user_rules', { rules: [blockRule] }));
     await navigate(host, fixture.adFixtureUrl);
-    expect(await evaluateFlag(host, '__fixtureAdLoaded')).toBe(false);
+    expect(await evaluateFlag(host, 'fixtureAdLoaded')).toBe(false);
     expect(fixture.requestCount('/ad-script.js')).toBe(0);
     const selected = await host.callTool('browser_tabs', { action: 'select', index: 0 });
     expect(selected.isError).not.toBe(true);
@@ -420,7 +420,7 @@ describe('AdGuard tools with a real extension', () => {
     });
     const pausedStorage = await worker.readExtensionStorage(['adguard-settings']);
     expect(readAdguardSettings(pausedStorage)['adguard-disabled']).toBe(true);
-    await waitForFlag(host, '__fixtureAdLoaded', true);
+    await waitForFlag(host, 'fixtureAdLoaded', true);
     expect(fixture.requestCount('/ad-script.js')).toBe(1);
 
     const resumed = parseJsonResult<Record<string, unknown>>(
@@ -434,7 +434,7 @@ describe('AdGuard tools with a real extension', () => {
     });
     const resumedStorage = await worker.readExtensionStorage(['adguard-settings']);
     expect(readAdguardSettings(resumedStorage)['adguard-disabled']).toBe(false);
-    await waitForFlag(host, '__fixtureAdLoaded', false);
+    await waitForFlag(host, 'fixtureAdLoaded', false);
     expect(fixture.requestCount('/ad-script.js')).toBe(1);
   });
 
@@ -458,7 +458,7 @@ describe('AdGuard tools with a real extension', () => {
     expect(english?.enabled).toBe(true);
 
     await navigate(host, fixture.builtinAdFixtureUrl);
-    expect(await evaluateFlag(host, '__builtinAdLoaded')).toBe(false);
+    expect(await evaluateFlag(host, 'builtinAdLoaded')).toBe(false);
     expect(fixture.requestCount('/tag/js/gpt.js')).toBe(0);
 
     const disabled = parseJsonResult<{
@@ -478,7 +478,7 @@ describe('AdGuard tools with a real extension', () => {
     expect(disabledStates['2']?.enabled).toBe(false);
 
     await navigate(host, fixture.builtinAdFixtureUrl);
-    expect(await evaluateFlag(host, '__builtinAdLoaded')).toBe(true);
+    expect(await evaluateFlag(host, 'builtinAdLoaded')).toBe(true);
     expect(fixture.requestCount('/tag/js/gpt.js')).toBe(1);
 
     const enabled = parseJsonResult<{
@@ -498,7 +498,7 @@ describe('AdGuard tools with a real extension', () => {
     expect(enabledStates['2']?.enabled).toBe(true);
 
     await navigate(host, fixture.builtinAdFixtureUrl);
-    expect(await evaluateFlag(host, '__builtinAdLoaded')).toBe(false);
+    expect(await evaluateFlag(host, 'builtinAdLoaded')).toBe(false);
     expect(fixture.requestCount('/tag/js/gpt.js')).toBe(1);
   });
 
@@ -564,7 +564,7 @@ describe('AdGuard tools with a real extension', () => {
     ).toBe(false);
 
     await navigate(host, fixture.builtinAdFixtureUrl);
-    expect(await evaluateFlag(host, '__builtinAdLoaded')).toBe(true);
+    expect(await evaluateFlag(host, 'builtinAdLoaded')).toBe(true);
     expect(fixture.requestCount('/tag/js/gpt.js')).toBe(1);
 
     const enabled = parseJsonResult<{
@@ -594,7 +594,7 @@ describe('AdGuard tools with a real extension', () => {
     ).toBe(true);
 
     await navigate(host, fixture.builtinAdFixtureUrl);
-    expect(await evaluateFlag(host, '__builtinAdLoaded')).toBe(false);
+    expect(await evaluateFlag(host, 'builtinAdLoaded')).toBe(false);
     expect(fixture.requestCount('/tag/js/gpt.js')).toBe(1);
   });
 
@@ -643,7 +643,7 @@ describe('AdGuard tools with a real extension', () => {
     ).toBe(true);
 
     await navigate(host, fixture.adFixtureUrl);
-    expect(await evaluateFlag(host, '__fixtureAdLoaded')).toBe(false);
+    expect(await evaluateFlag(host, 'fixtureAdLoaded')).toBe(false);
     expect(fixture.requestCount('/ad-script.js')).toBe(0);
 
     const duplicateText = expectToolError(
@@ -685,7 +685,7 @@ describe('AdGuard tools with a real extension', () => {
     );
 
     await navigate(host, fixture.adFixtureUrl);
-    expect(await evaluateFlag(host, '__fixtureAdLoaded')).toBe(true);
+    expect(await evaluateFlag(host, 'fixtureAdLoaded')).toBe(true);
     expect(fixture.requestCount('/ad-script.js')).toBe(1);
 
     expectToolError(
@@ -706,7 +706,7 @@ describe('AdGuard tools with a real extension', () => {
       }),
     );
     await navigate(host, fixture.adFixtureUrl);
-    await waitForFlag(host, '__fixtureAdLoaded', false);
+    await waitForFlag(host, 'fixtureAdLoaded', false);
     expect(fixture.requestCount('/ad-script.js')).toBe(0);
 
     const setAllowlist = parseJsonResult<{
@@ -746,7 +746,7 @@ describe('AdGuard tools with a real extension', () => {
     expect(activeDomains).toEqual(readAllowlist.domains);
 
     await navigate(host, fixture.adFixtureUrl);
-    await waitForFlag(host, '__fixtureAdLoaded', true);
+    await waitForFlag(host, 'fixtureAdLoaded', true);
     expect(fixture.requestCount('/ad-script.js')).toBe(1);
 
     const replaced = parseJsonResult<{
@@ -768,7 +768,7 @@ describe('AdGuard tools with a real extension', () => {
     expect(replacedDomains).toEqual(['example.com']);
 
     await navigate(host, fixture.adFixtureUrl);
-    await waitForFlag(host, '__fixtureAdLoaded', false);
+    await waitForFlag(host, 'fixtureAdLoaded', false);
     expect(fixture.requestCount('/ad-script.js')).toBe(1);
   });
 

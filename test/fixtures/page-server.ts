@@ -61,16 +61,18 @@ const UPLOAD_HTML = [
   '<body>',
   '  <input id="file-input" type="file">',
   '  <script>',
+  "    window.__fixturePageGlobal = 'main-world';",
+  "    document.documentElement.dataset.pageGlobalPresent = 'true';",
   "    document.getElementById('file-input').addEventListener('change', function () {",
-  "      window.__uploadedFile = this.files[0]?.name ?? '';",
+  "      document.documentElement.dataset.uploadedFile = this.files[0]?.name ?? '';",
   '    });',
   '  </script>',
   '</body>',
   '</html>',
 ].join('\n');
 
-const AD_SCRIPT = 'window.__fixtureAdLoaded = true;\n';
-const BUILTIN_AD_SCRIPT = 'window.__builtinAdLoaded = true;\n';
+const AD_SCRIPT = 'document.documentElement.dataset.fixtureAdLoaded = "true";\n';
+const BUILTIN_AD_SCRIPT = 'document.documentElement.dataset.builtinAdLoaded = "true";\n';
 const BLOCK_SCRIPT_FILTER = '||host.docker.internal^$script\n';
 
 const GUEST_ROOT = '/Volumes/My Shared Files/dev';

@@ -39,7 +39,7 @@ RUN ADGUARD_VERSION="${ADGUARD_VERSION}" ADGUARD_SHA256="${ADGUARD_SHA256}" node
 RUN if [ -n "$CHROME_VERSION" ]; then \
       ARCH="$(dpkg --print-architecture)"; \
       if [ "$ARCH" = "arm64" ]; then CHROME_PLATFORM="linux-arm64"; else CHROME_PLATFORM="linux64"; fi; \
-      ./node_modules/.bin/playwright install-deps chromium && \
+      ./node_modules/.bin/patchright install-deps chromium && \
       apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip && \
       if ! curl -fsSL -o /tmp/chrome.zip "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/${CHROME_PLATFORM}/chrome-${CHROME_PLATFORM}.zip"; then echo "Chrome for Testing ${CHROME_VERSION} is not available for ${CHROME_PLATFORM}." >&2; exit 1; fi && \
       mkdir -p /opt/chrome-for-testing && \
@@ -49,7 +49,7 @@ RUN if [ -n "$CHROME_VERSION" ]; then \
       /opt/chrome-for-testing/chrome --version | grep -F "${CHROME_VERSION}" && \
       rm -rf /var/lib/apt/lists/*; \
     else \
-      ./node_modules/.bin/playwright install --with-deps chromium && rm -rf /var/lib/apt/lists/*; \
+      ./node_modules/.bin/patchright install --with-deps chromium && rm -rf /var/lib/apt/lists/*; \
     fi
 COPY --from=extension /opt/adguard /opt/adguard
 RUN chmod 0777 /opt/adguard && mkdir -p /work && chown node:node /work && mkdir -p /data && chmod 0777 /data

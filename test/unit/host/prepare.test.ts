@@ -205,6 +205,7 @@ describe('prepare worker image', () => {
       observedContext = spec.contextDir;
       observedLockfile = readFileSync(path.join(spec.contextDir, 'pnpm-lock.yaml'), 'utf8');
       expect(existsSync(path.join(spec.contextDir, 'src/host/example.ts'))).toBe(true);
+      expect(existsSync(path.join(spec.contextDir, 'patches'))).toBe(false);
     });
     const docker = { buildImage } as unknown as DockerAdapter;
 

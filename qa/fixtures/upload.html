@@ -8,7 +8,7 @@
     <input id="file-input" type="file" />
     <script>
       document.getElementById('file-input').addEventListener('change', function () {
-        window.__uploadedFile = this.files[0]?.name ?? '';
+        document.documentElement.dataset.uploadedFile = this.files[0]?.name ?? '';
       });
     </script>
   </body>
