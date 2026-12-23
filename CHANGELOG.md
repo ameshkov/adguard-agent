@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-23
+
 ### Added
 
 - Added `-v` and `--version` CLI options to print the package version.
@@ -90,7 +92,8 @@ and this project adheres to
 - Updated the README, CLI, configuration, tools, error, QA, and release
   documentation for `prepare` and workspace output behavior.
 
-[unreleased]: https://github.com/ameshkov/adguard-agent/compare/v0.2.0...HEAD
+[unreleased]: https://github.com/ameshkov/adguard-agent/compare/v0.3.0...HEAD
+[v0.3.0]: https://github.com/ameshkov/adguard-agent/releases/tag/v0.3.0
 [v0.2.0]: https://github.com/ameshkov/adguard-agent/releases/tag/v0.2.0
 [v0.1.4]: https://github.com/ameshkov/adguard-agent/releases/tag/v0.1.4
 [v0.1.3]: https://github.com/ameshkov/adguard-agent/releases/tag/v0.1.3
