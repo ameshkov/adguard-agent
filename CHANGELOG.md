@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [v0.2.0] - 2026-12-23
+
 ### Added
 
 - Added the shareable `writing-adguard-filter-rules` agent skill under
@@ -83,7 +85,8 @@ and this project adheres to
 - Updated the README, CLI, configuration, tools, error, QA, and release
   documentation for `prepare` and workspace output behavior.
 
-[unreleased]: https://github.com/ameshkov/adguard-agent/compare/v0.1.4...HEAD
+[unreleased]: https://github.com/ameshkov/adguard-agent/compare/v0.2.0...HEAD
+[v0.2.0]: https://github.com/ameshkov/adguard-agent/releases/tag/v0.2.0
 [v0.1.4]: https://github.com/ameshkov/adguard-agent/releases/tag/v0.1.4
 [v0.1.3]: https://github.com/ameshkov/adguard-agent/releases/tag/v0.1.3
 [v0.1.2]: https://github.com/ameshkov/adguard-agent/releases/tag/v0.1.2
