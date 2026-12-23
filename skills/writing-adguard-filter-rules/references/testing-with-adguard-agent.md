@@ -84,3 +84,27 @@ inspection, applying and removing user rules, handling errors, and cleanup.
   rules).
 - Baseline and after states were both observed in the browser, not inferred.
 - Other pages, mobile view, and page functionality still work as applicable.
+
+## Clean up the session and images when the user agrees
+
+After reporting the rules, tell the user that the adguard-agent browser session
+container and Docker images may still exist and ask whether to clean them up.
+Only after the user agrees:
+
+- Close the browser session with `browser_close` through MCP, or with CLI
+  `close`/`close-all` for the same workspace. Remove any persistent profile
+  volume used for testing with `delete-data` after the container is closed.
+- Remove Docker images built or used for testing, including
+  `adguard-agent-browser:latest` and any custom `--image` reference, with
+  `docker image rm <ref>`.
+- Check that cleanup is complete. Each command below must produce no output:
+
+  ```bash
+  docker ps -a --filter label=adguard-agent.managed=true --format '{{.Names}}\t{{.Status}}'
+  docker volume ls --filter name=adguard-agent- --format '{{.Name}}'
+  docker images --filter reference='adguard-agent*' --format '{{.Repository}}:{{.Tag}}'
+  ```
+
+If anything is listed, remove it and repeat the checks. Do not remove unrelated
+containers, volumes, or images. If the user declines cleanup, report what remains
+without deleting it.
