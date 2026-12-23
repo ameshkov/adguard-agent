@@ -15,7 +15,7 @@ import {
 } from '../../src/cli.js';
 import type { DockerAdapter } from '../../src/host/docker.js';
 import { containerNameFor, volumeNameFor } from '../../src/host/session.js';
-import type { ContainerInfo } from '../../src/shared/types.js';
+import { PACKAGE_VERSION, type ContainerInfo } from '../../src/shared/types.js';
 
 function captureStream(): { stream: Writable; text: () => string } {
   let output = '';
@@ -181,6 +181,8 @@ describe('cli', () => {
     });
 
     expect(parseCliArgs(['--help'], {}, workspace)).toEqual({ kind: 'help' });
+    expect(parseCliArgs(['--version'], {}, workspace)).toEqual({ kind: 'version' });
+    expect(parseCliArgs(['-v'], {}, workspace)).toEqual({ kind: 'version' });
   });
 
   it('resolveServeConfig rejects invalid session names', () => {
@@ -503,7 +505,21 @@ describe('cli', () => {
     expect(helpOut.text()).toContain('adguard-agent prepare');
     expect(helpOut.text()).toContain('--chrome-version');
     expect(helpOut.text()).toContain('--adguard-version');
+    expect(helpOut.text()).toContain(PACKAGE_VERSION);
+    expect(helpOut.text()).toContain('-v, --version');
     expect(helpErr.text()).toBe('');
+
+    for (const flag of ['--version', '-v']) {
+      const versionOut = captureStream();
+      const versionErr = captureStream();
+      const versionCode = await runCli([flag], {}, workspace, {
+        stdout: versionOut.stream,
+        stderr: versionErr.stream,
+      });
+      expect(versionCode).toBe(0);
+      expect(versionOut.text()).toBe(PACKAGE_VERSION + '\n');
+      expect(versionErr.text()).toBe('');
+    }
   });
 
   it('runCli list prints session name, running state, image, and persistence mode and list --all includes other workspaces', async () => {
@@ -1131,6 +1147,8 @@ describe('cli', () => {
 
   it('formatHelp lists persistent option and session commands', () => {
     const help = formatHelp();
+    expect(help).toContain('adguard-agent ' + PACKAGE_VERSION);
+    expect(help).toContain('-v, --version');
     expect(help).toContain('--session');
     expect(help).toContain('--workspace');
     expect(help).toContain('--persistent');

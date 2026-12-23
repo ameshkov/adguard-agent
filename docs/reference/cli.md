@@ -20,15 +20,16 @@ diagnostics go to stderr.
 
 ## Commands
 
-| Command        | Behavior                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------ |
-| _(none)_       | Starts the stdio MCP server. The first tools request starts or attaches to the session container.      |
-| `prepare`      | Builds the worker image from the package build context.                                                |
-| `list`         | Prints running managed sessions for the workspace. With `--all`, prints sessions from every workspace. |
-| `close`        | Stops and removes one managed session container. Returns exit code 1 when the session is not running.  |
-| `close-all`    | Stops and removes every managed session container in the workspace. Other workspaces are not touched.  |
-| `delete-data`  | Removes the persistent profile volume for a session. Refuses while the session container runs.         |
-| `-h`, `--help` | Prints usage and exits with code 0.                                                                    |
+| Command           | Behavior                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| _(none)_          | Starts the stdio MCP server. The first tools request starts or attaches to the session container.      |
+| `prepare`         | Builds the worker image from the package build context.                                                |
+| `list`            | Prints running managed sessions for the workspace. With `--all`, prints sessions from every workspace. |
+| `close`           | Stops and removes one managed session container. Returns exit code 1 when the session is not running.  |
+| `close-all`       | Stops and removes every managed session container in the workspace. Other workspaces are not touched.  |
+| `delete-data`     | Removes the persistent profile volume for a session. Refuses while the session container runs.         |
+| `-v`, `--version` | Prints the package version and exits with code 0.                                                      |
+| `-h`, `--help`    | Prints usage, including the package version, and exits with code 0.                                    |
 
 `list` prints one line per session with tab-separated fields:
 

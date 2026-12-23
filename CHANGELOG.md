@@ -8,6 +8,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Added `-v` and `--version` CLI options to print the package version.
+- Added the package version to the CLI usage output.
+
 ## [v0.2.0] - 2026-12-23
 
 ### Added

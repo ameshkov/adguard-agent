@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_IMAGE,
   DEFAULT_SESSION_NAME,
+  PACKAGE_VERSION,
   SESSION_NAME_PATTERN,
   ToolFailureError,
   type ContainerInfo,
@@ -25,6 +26,7 @@ export class CliUsageError extends Error {
 
 export type ParsedCli =
   | { kind: 'help' }
+  | { kind: 'version' }
   | {
       kind: 'serve';
       sessionName: string;
@@ -96,6 +98,9 @@ export function parseCliArgs(argv: string[], env: NodeJS.ProcessEnv, cwd: string
     const arg = argv[index]!;
     if (arg === '--help' || arg === '-h') {
       return { kind: 'help' };
+    }
+    if (arg === '--version' || arg === '-v') {
+      return { kind: 'version' };
     }
     if (arg === '--persistent') {
       if (command !== 'serve') {
@@ -320,9 +325,7 @@ export function resolveServeConfig(
   const parsed = parseCliArgs(argv, env, cwd);
   if (parsed.kind !== 'serve') {
     throw new CliUsageError(
-      parsed.kind === 'help'
-        ? 'Help cannot be resolved to a serve configuration.'
-        : 'Command ' + parsed.kind + ' cannot be resolved to a serve configuration.',
+      'Command ' + parsed.kind + ' cannot be resolved to a serve configuration.',
     );
   }
   validateSessionName(parsed.sessionName);
@@ -485,6 +488,8 @@ function isValidAddHost(entry: string): boolean {
 
 export function formatHelp(): string {
   return [
+    'adguard-agent ' + PACKAGE_VERSION,
+    '',
     'Usage:',
     '  adguard-agent [options]',
     '  adguard-agent prepare [--image <ref>] [--chrome-version <version>] [--adguard-version <version>]',
@@ -506,6 +511,7 @@ export function formatHelp(): string {
     '      --adguard-version <ver>   AdGuard Browser Extension version for prepare (default: latest release)',
     '      --adguard-sha256 <hash>   AdGuard extension archive SHA-256 for prepare',
     '      --chrome-version <ver>    Chrome for Testing version for prepare (default: latest stable)',
+    '  -v, --version                 Print the version',
     '  -h, --help                    Show this help',
   ].join('\n');
 }
@@ -545,7 +551,10 @@ async function stopSessionContainer(
 }
 
 async function runSessionCommand(
-  parsed: Exclude<ParsedCli, { kind: 'help' } | { kind: 'serve' } | { kind: 'prepare' }>,
+  parsed: Exclude<
+    ParsedCli,
+    { kind: 'help' } | { kind: 'version' } | { kind: 'serve' } | { kind: 'prepare' }
+  >,
   workspace: string,
   identity: { uid: number; gid: number },
   docker: DockerAdapter,
@@ -672,6 +681,10 @@ export async function runCli(
     const parsed = parseCliArgs(argv, env, cwd);
     if (parsed.kind === 'help') {
       io.stdout.write(formatHelp() + '\n');
+      return 0;
+    }
+    if (parsed.kind === 'version') {
+      io.stdout.write(PACKAGE_VERSION + '\n');
       return 0;
     }
     if (parsed.kind === 'prepare') {
