@@ -15,12 +15,19 @@ adguard-agent/
 ├── docs/                 # Diátaxis documentation
 ├── CHANGELOG.md          # Release history and unreleased changes
 ├── .agents/skills/       # Project skills for manual QA workflows
+├── skills/               # Shareable agent skills
 ├── .github/workflows/    # CI and npm publish workflows
 ├── Dockerfile            # Multi-stage worker image
 ├── oxlint.config.ts      # Oxlint correctness rules
 ├── knip.config.ts        # Unused dependency/export configuration
 └── package.json          # Scripts, dependencies, and package metadata
 ```
+
+## Shareable agent skills
+
+| Path                                   | Responsibility                                                                                                   |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `skills/writing-adguard-filter-rules/` | Agent skill for composing, testing, and categorizing AdGuard filter rules, with scenario and quality references. |
 
 ## Source modules
 

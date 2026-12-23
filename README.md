@@ -168,6 +168,31 @@ Configure your agent with a stdio MCP server that runs
 `npx -y adguard-agent`. The agent spawns the server as a child process; you
 do not run it yourself.
 
+### Install the rule-writing skill (recommended)
+
+Alongside the MCP server, install the
+[`writing-adguard-filter-rules`](skills/writing-adguard-filter-rules/SKILL.md)
+agent skill so your agent follows a consistent workflow for composing,
+testing, and categorizing AdGuard filter rules in the browser session.
+
+Use the [`skills` CLI](https://github.com/vercel-labs/skills) to install it
+from this repository for all projects (`~/.agents/skills`, read by OpenCode,
+Cursor, Gemini CLI, and other agents):
+
+```bash
+npx skills add ameshkov/adguard-agent/skills/writing-adguard-filter-rules -g --agent universal -y
+```
+
+Omit `-g` to install into the current project instead. Claude Code does not
+read `~/.agents/skills`; to install for it as well, add
+`--agent claude-code`:
+
+```bash
+npx skills add ameshkov/adguard-agent/skills/writing-adguard-filter-rules -g --agent universal --agent claude-code -y
+```
+
+To update the installed skill later, run `npx skills update -g`.
+
 ### Try it out
 
 Start a new client session. The client discovers the Playwright browser tools

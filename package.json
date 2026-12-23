@@ -19,6 +19,7 @@
   "files": [
     "dist",
     "src",
+    "skills",
     "Dockerfile",
     "Dockerfile.dockerignore",
     "docker-context/pnpm-lock.yaml",

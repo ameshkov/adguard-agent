@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Added the shareable `writing-adguard-filter-rules` agent skill under
+  `skills/` for composing, testing, and categorizing AdGuard filter rules,
+  and documented installing it alongside the MCP server in the README.
+
 ## [v0.1.4] - 2026-12-23
 
 ### Fixed
